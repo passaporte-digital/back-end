@@ -30,7 +30,7 @@ public class MaquinaMapper {
         );
     }
 
-    public void toEntity(MaquinaRequest request , Maquina maquina) {
+    public void EntityUpdate(MaquinaRequest request , Maquina maquina) {
         maquina.setNome(request.nome());
         maquina.setDescricao(request.descricao());
         maquina.setUrlFoto(request.urlFoto());
