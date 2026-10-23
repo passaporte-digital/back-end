@@ -5,11 +5,26 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Repository para operações de persistência da entidade Maquina.
+ * Fornece métodos de consulta e gerenciamento de máquinas no banco de dados.
+ */
 @Repository
 public interface MaquinaRepository extends JpaRepository<Maquina , Long> {
 
+    /**
+     * Verifica se já existe uma máquina com o código informado.
+     *
+     * @param codigo código da máquina a ser verificado
+     * @return true se o código estiver em uso, false caso contrário
+     */
     boolean existsByCodigo(String codigo);
 
+    /**
+     * Gera o próximo valor da sequência de códigos das máquinas.
+     *
+     * @return próximo número da sequência
+     */
     @Query(
             value = "SELECT nextval('maquina_codigo_seq')",
             nativeQuery = true

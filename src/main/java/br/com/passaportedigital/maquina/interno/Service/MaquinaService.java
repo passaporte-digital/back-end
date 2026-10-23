@@ -32,11 +32,19 @@ public class MaquinaService {
      */
     public MaquinaResponse save(MaquinaRequest request) {
 
-        Maquina maquina = maquinaMapper.toEntity(request);
+        Long numero = maquinaRepository.gerarProximoCodigo();
 
-        Maquina maquinaSalvo = maquinaRepository.save(maquina);
+        String codigo = String.format("MAQ-%03d", numero);
 
-        return maquinaMapper.toResponse(maquinaSalvo);
+        if (maquinaRepository.existsByCodigo(codigo)) {
+            throw new IdentificadorDuplicadoException(codigo);
+        }
+
+        Maquina maquina = maquinaMapper.toEntity(request, codigo);
+
+        Maquina maquinaSalva = maquinaRepository.save(maquina);
+
+        return maquinaMapper.toResponse(maquinaSalva);
     }
 
     /**
