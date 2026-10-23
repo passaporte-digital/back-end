@@ -2,7 +2,6 @@ package br.com.passaportedigital.identidade.interno.auth;
 
 import br.com.passaportedigital.identidade.interno.usuario.UserRepository;
 import br.com.passaportedigital.identidade.interno.usuario.UserAccount;
-import br.com.passaportedigital.identidade.interno.usuario.UserRepository;
 import br.com.passaportedigital.shared.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
