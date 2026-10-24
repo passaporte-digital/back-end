@@ -1,10 +1,12 @@
 package br.com.passaportedigital.maquina.interno.exception;
 
+import br.com.passaportedigital.shared.exception.ConflictException;
+
 /**
  * Exceção lançada quando um identificador de máquina já está em uso.
  */
 public class IdentificadorDuplicadoException
-        extends RuntimeException {
+        extends ConflictException {
 
     /**
      * Cria uma nova exceção informando o identificador duplicado.

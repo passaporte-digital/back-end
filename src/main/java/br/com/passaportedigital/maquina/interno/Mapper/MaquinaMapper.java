@@ -42,7 +42,7 @@ public class MaquinaMapper {
                 maquina.getId(),
                 maquina.getCodigo(),
                 maquina.getNome(),
-                maquina.getNome(),
+                maquina.getDescricao(),
                 maquina.getStatus(),
                 maquina.getUrlFoto()
         );
@@ -56,7 +56,7 @@ public class MaquinaMapper {
      */
     public void EntityUpdate(MaquinaRequest request, Maquina maquina) {
         maquina.setNome(request.nome());
-        maquina.setNome(request.descricao());
+        maquina.setDescricao(request.descricao());
         maquina.setUrlFoto(request.urlFoto());
     }
 }
