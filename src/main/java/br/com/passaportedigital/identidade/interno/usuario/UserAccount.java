@@ -25,7 +25,7 @@ public class UserAccount {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "senha_hash", nullable = false)
+    @Column(name = "senha_hash", nullable = false, length = 255)
     private String passwordHash;
 
     @ManyToOne(fetch = FetchType.EAGER)
