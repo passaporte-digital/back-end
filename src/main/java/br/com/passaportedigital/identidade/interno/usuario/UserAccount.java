@@ -8,9 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDate;
 
-
 @Entity
-@Table(name = "users")
+@Table(name = "usuario")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -29,15 +28,30 @@ public class UserAccount {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "perfil", nullable = false, length = 50)
-    private Role role;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_perfil", nullable = false)
+    private Perfil perfil;
 
     @Column(name = "url_foto", length = 500)
     private String urlFoto;
 
     @Column(name = "criado_em")
     private LocalDate criadoEm;
+
+    public Role getRole() {
+        if (this.perfil == null || this.perfil.getId() == null) {
+            return null;
+        }
+        return Role.fromId(this.perfil.getId());
+    }
+
+    public void setRole(Role role) {
+        if (role == null) {
+            this.perfil = null;
+        } else {
+            this.perfil = new Perfil(role.getId(), role.name());
+        }
+    }
 
     @PrePersist
     public void prePersist() {
