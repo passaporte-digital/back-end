@@ -1,6 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
 import br.com.passaportedigital.solicitacao.interno.dto.RegistrarSolicitacaoRequest;
+import br.com.passaportedigital.solicitacao.interno.dto.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
 import jakarta.validation.Valid;
@@ -19,18 +20,20 @@ public class SolicitacoesController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Solicitacao registrar(
+    public SolicitacaoResponse registrar(
             @Valid @RequestBody RegistrarSolicitacaoRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         Long solicitanteId = Long.valueOf(jwt.getSubject());
 
-        return solicitacaoService.registrar(
+        var solicitacao = solicitacaoService.registrar(
                 solicitanteId,
                 request.maquinaId(),
                 request.tipo(),
                 request.descricao(),
                 request.prioridade()
         );
+
+        return SolicitacaoResponse.from(solicitacao);
     }
 }
