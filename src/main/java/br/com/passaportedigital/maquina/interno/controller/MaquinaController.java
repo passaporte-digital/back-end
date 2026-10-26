@@ -10,7 +10,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -19,18 +23,20 @@ import java.util.List;
 @RequestMapping("/maquinas")
 @RequiredArgsConstructor
 @Tag(name = "Máquinas", description = "Endpoints para gerenciamento de máquinas")
+@Validated
 public class MaquinaController {
 
     private final MaquinaService maquinaService;
 
     @PostMapping
+    @PreAuthorize("hasRole('PROFESSOR')")
     @Operation(
-            summary = "Cadastrar máquina",
+            summary = "Cadastra máquina",
             description = "Cadastra uma nova máquina no sistema."
     )
     @ApiResponse(responseCode = "201", description = "Máquina cadastrada com sucesso")
     public ResponseEntity<MaquinaResponse> save(
-            @RequestBody MaquinaRequest request) {
+            @Valid @RequestBody MaquinaRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(maquinaService.save(request));
@@ -62,6 +68,7 @@ public class MaquinaController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('PROFESSOR')")
     @Operation(
             summary = "Atualizar máquina",
             description = "Atualiza os dados de uma máquina existente."
@@ -71,7 +78,7 @@ public class MaquinaController {
     public ResponseEntity<MaquinaResponse> update(
             @Parameter(description = "ID da máquina", example = "1")
             @PathVariable Long id,
-            @RequestBody MaquinaRequest request) {
+            @Valid @RequestBody MaquinaRequest request) {
 
         return ResponseEntity.ok(maquinaService.update(request, id));
     }
