@@ -29,7 +29,7 @@ public class UserAccount {
     private String passwordHash;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_perfil", nullable = false)
+    @JoinColumn(name = "perfil_id", nullable = false)
     private Perfil perfil;
 
     @Column(name = "url_foto", length = 500)
@@ -58,6 +58,13 @@ public class UserAccount {
         if (this.criadoEm == null) {
             this.criadoEm = LocalDate.now();
         }
+    }
+
+    public UserAccount(String nome, String email, String passwordHash, Perfil perfil) {
+        this.nome = nome;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.perfil = perfil;
     }
 
 }

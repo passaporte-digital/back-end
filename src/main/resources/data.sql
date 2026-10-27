@@ -1,0 +1,2 @@
+INSERT INTO perfil (id, nome) VALUES (1, 'PROFESSOR'), (2, 'ALUNO') ON CONFLICT (id) DO NOTHING;
+ALTER SEQUENCE perfil_id_seq RESTART WITH 3;
