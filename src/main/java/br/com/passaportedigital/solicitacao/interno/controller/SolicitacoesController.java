@@ -14,6 +14,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import org.springframework.security.access.prepost.PreAuthorize;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/solicitacoes")
 @RequiredArgsConstructor
@@ -41,4 +43,19 @@ public class SolicitacoesController {
 
         return SolicitacaoResponse.from(solicitacao);
     }
+
+    @GetMapping("/minhas")
+    @PreAuthorize("hasRole('ALUNO')")
+    public List<SolicitacaoResponse> listarMinhas(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long solicitanteId = Long.valueOf(jwt.getSubject());
+
+        return solicitacaoService.listarPorSolicitante(solicitanteId)
+                .stream()
+                .map(SolicitacaoResponse::from)
+                .toList();
+    }
+
+
 }
