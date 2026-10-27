@@ -29,7 +29,7 @@ public class UserAccount {
     private String passwordHash;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_perfil", nullable = false)
+    @JoinColumn(name = "perfil_id", nullable = false)
     private Perfil perfil;
 
     @Column(name = "url_foto", length = 500)
