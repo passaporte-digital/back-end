@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -59,6 +60,10 @@ public class SolicitacaoService {
 
 
         return solicitacaoRepository.save(salva);
+    }
+
+    public List<Solicitacao> listarTodas(){
+        return solicitacaoRepository.findAll();
     }
 
 }
