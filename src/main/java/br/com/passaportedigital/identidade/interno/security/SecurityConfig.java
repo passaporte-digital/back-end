@@ -13,7 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -48,8 +48,8 @@ public class SecurityConfig {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        // Delegating: grava hashes como {bcrypt}..., permitindo trocar o algoritmo no futuro sem quebrar logins.
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        // BCrypt puro: hashes no banco não precisam de prefixo {bcrypt}.
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
