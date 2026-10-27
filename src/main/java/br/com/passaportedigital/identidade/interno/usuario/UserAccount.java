@@ -60,4 +60,11 @@ public class UserAccount {
         }
     }
 
+    public UserAccount(String nome, String email, String passwordHash, Perfil perfil) {
+        this.nome = nome;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.perfil = perfil;
+    }
+
 }

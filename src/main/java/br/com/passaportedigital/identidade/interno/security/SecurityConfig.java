@@ -15,13 +15,16 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
-// Imports corretos do CORS
-import org.springframework.web.cors.CorsConfigurationSource;
+// Imports de CORS
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+// Encoders de Senha
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -118,12 +121,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-
-        // Utiliza BCrypt como padrão, com prefixo {bcrypt}
-        // Permite trocar o algoritmo futuramente
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    }
+PasswordEncoder passwordEncoder() {
+    // BCrypt puro: hashes no banco não precisam de prefixo {bcrypt}.
+    return new BCryptPasswordEncoder();
+}
 
     @Bean
     AuthenticationManager authenticationManager(
