@@ -9,8 +9,15 @@ import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Serviço responsável pelas operações de negócio relacionadas às máquinas.
@@ -92,5 +99,31 @@ public class MaquinaService {
         Maquina maquinaSalvo = maquinaRepository.save(maquina);
 
         return maquinaMapper.toResponse(maquina);
+    }
+
+    /**
+     * Faz upload de uma imagem para uma pasta local e retorna a URL de acesso.
+     *
+     * @param arquivo arquivo de imagem enviado pelo front-end
+     * @return URL pública da imagem salva
+     * @throws IOException em caso de falha ao salvar o arquivo em disco
+     */
+    public String uploadImagem(MultipartFile arquivo) throws IOException {
+        if (arquivo.isEmpty()) {
+            throw new IllegalArgumentException("Arquivo não pode ser vazio");
+        }
+
+        String nomeOriginal = StringUtils.cleanPath(arquivo.getOriginalFilename());
+        String nomeArquivo = UUID.randomUUID().toString() + "_" + nomeOriginal;
+
+        Path diretorio = Paths.get("uploads");
+        if (!Files.exists(diretorio)) {
+            Files.createDirectories(diretorio);
+        }
+
+        Path caminho = diretorio.resolve(nomeArquivo);
+        arquivo.transferTo(caminho);
+
+        return "http://localhost:8080/uploads/" + nomeArquivo;
     }
 }

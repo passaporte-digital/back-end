@@ -3,19 +3,23 @@ package br.com.passaportedigital.maquina.interno.controller;
 import br.com.passaportedigital.maquina.interno.Service.MaquinaService;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
+import br.com.passaportedigital.maquina.publico.dto.response.UploadResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.Valid;
 
+import java.io.IOException;
 import java.util.List;
 
 
@@ -81,6 +85,21 @@ public class MaquinaController {
             @Valid @RequestBody MaquinaRequest request) {
 
         return ResponseEntity.ok(maquinaService.update(request, id));
+    }
+
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PROFESSOR')")
+    @Operation(
+            summary = "Faz upload de imagem da máquina",
+            description = "Envia uma imagem para o servidor e retorna a URL de acesso."
+    )
+    @ApiResponse(responseCode = "200", description = "Upload realizado com sucesso")
+    @ApiResponse(responseCode = "400", description = "Arquivo inválido")
+    public ResponseEntity<UploadResponse> uploadImagem(
+            @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
+
+        String url = maquinaService.uploadImagem(arquivo);
+        return ResponseEntity.ok(new UploadResponse(url));
     }
 
 }
