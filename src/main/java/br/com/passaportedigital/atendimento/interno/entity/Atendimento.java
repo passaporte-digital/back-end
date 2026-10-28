@@ -59,15 +59,15 @@ public class Atendimento {
     @Column(nullable = false, length = 50)
     private String status;
 
-    @Column(name = "parecer_tecnico", length = 600)
+    @Column(name = "parecer_tecnico", nullable = false, length = 600)
     private String parecerTecnico;
 
-    @Column(name = "acoes_preventivas", length = 200)
+    @Column(name = "acoes_preventivas", nullable = false, length = 200)
     private String acoesPreventivas;
 
-    @Column(name = "acoes_corretivas", length = 200)
+    @Column(name = "acoes_corretivas", nullable = false, length = 200)
     private String acoesCorretivas;
 
-    @Column(name = "status_maquina", length = 30)
+    @Column(name = "status_maquina", nullable = false, length = 30)
     private String statusMaquina;
 }
