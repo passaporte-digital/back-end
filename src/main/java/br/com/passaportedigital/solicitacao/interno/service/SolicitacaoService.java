@@ -9,6 +9,7 @@ import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoReposi
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import br.com.passaportedigital.shared.exception.NotFoundException;
 
 import java.time.LocalDateTime;
 import java.time.Year;
@@ -31,12 +32,13 @@ public class SolicitacaoService {
             String prioridade) {
 
         UserAccount solicitante = userRepository.findById(solicitanteId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+                .orElseThrow(() ->
+                        new NotFoundException("Usuário não encontrado."));
 
 
         Maquina maquina = maquinaRepository.findById(maquinaId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Máquina não encontrada."));
+                        new NotFoundException("Máquina não encontrada."));
 
 
         Solicitacao solicitacao = Solicitacao.builder()
@@ -64,6 +66,10 @@ public class SolicitacaoService {
 
     public List<Solicitacao> listarTodas(){
         return solicitacaoRepository.findAll();
+    }
+
+    public List<Solicitacao> listarPorSolicitante(Long solicitanteId) {
+        return solicitacaoRepository.findBySolicitanteId(solicitanteId);
     }
 
 }
