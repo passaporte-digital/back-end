@@ -1,0 +1,73 @@
+package br.com.passaportedigital.atendimento.interno.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+/**
+ * Representa o registro de um atendimento realizado para uma solicitação.
+ *
+ * Os IDs de solicitação e professor são armazenados como números, sem importar
+ * as entidades internas de outros módulos. A existência dos relacionamentos é
+ * protegida pelas chaves estrangeiras já definidas no banco de dados.
+ */
+@Entity
+@Table(name = "atendimento")
+@Getter
+@Setter
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Builder
+public class Atendimento {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "solicitacao_id", nullable = false)
+    private Long solicitacaoId;
+
+    @Column(name = "professor_id", nullable = false)
+    private Long professorId;
+
+    @Column(name = "data_inicio", nullable = false)
+    private LocalDateTime dataInicio;
+
+    @Column(name = "data_fim")
+    private LocalDateTime dataFim;
+
+    @Column(name = "nome_responsavel", nullable = false, length = 50)
+    private String nomeResponsavel;
+
+    @Column(nullable = false, length = 20)
+    private String prioridade;
+
+    @Column(name = "categoria_tecnica", nullable = false, length = 50)
+    private String categoriaTecnica;
+
+    @Column(nullable = false, length = 50)
+    private String status;
+
+    @Column(name = "parecer_tecnico", length = 600)
+    private String parecerTecnico;
+
+    @Column(name = "acoes_preventivas", length = 200)
+    private String acoesPreventivas;
+
+    @Column(name = "acoes_corretivas", length = 200)
+    private String acoesCorretivas;
+
+    @Column(name = "status_maquina", length = 30)
+    private String statusMaquina;
+}
