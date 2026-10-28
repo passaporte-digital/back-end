@@ -30,4 +30,17 @@ public interface MaquinaRepository extends JpaRepository<Maquina , Long> {
             nativeQuery = true
     )
     Long gerarProximoCodigo();
+
+    @Query(
+            value = "SELECT COUNT(*) FROM maquinas WHERE status = 'EM_MANUTENCAO'",
+            nativeQuery =
+                    true
+    )
+    long countEmManutencao();
+    @Query(
+            value = "SELECT COUNT(*) FROM maquinas WHERE status = 'OPERANDO'",
+            nativeQuery =
+                    true
+    )
+    long countOperando();
 }
