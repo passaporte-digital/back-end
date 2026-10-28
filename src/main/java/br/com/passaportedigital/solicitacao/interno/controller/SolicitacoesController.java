@@ -1,7 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
-import br.com.passaportedigital.solicitacao.interno.dto.RegistrarSolicitacaoRequest;
-import br.com.passaportedigital.solicitacao.interno.dto.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.request.RegistrarSolicitacaoRequest;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
