@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.interno.dto;
+package br.com.passaportedigital.solicitacao.publico.dto;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 

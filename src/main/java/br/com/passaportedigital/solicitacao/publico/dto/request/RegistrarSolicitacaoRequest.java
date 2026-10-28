@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.interno.dto;
+package br.com.passaportedigital.solicitacao.publico.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
