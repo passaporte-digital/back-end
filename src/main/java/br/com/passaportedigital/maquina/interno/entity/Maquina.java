@@ -1,6 +1,7 @@
 package br.com.passaportedigital.maquina.interno.entity;
 
 
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -50,8 +51,9 @@ public class Maquina {
      * Status atual da máquina.
      * Obrigatório, até 30 caracteres.
      */
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private String status;
+    private STATUS_MAQUINA status;
 
     /**
      * URL da foto da máquina.
