@@ -51,6 +51,7 @@ public class Maquina {
      * Status atual da máquina.
      * Obrigatório, até 30 caracteres.
      */
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private STATUS_MAQUINA status;
 
