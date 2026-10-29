@@ -1,6 +1,7 @@
 package br.com.passaportedigital.maquina.interno.Mapper;
 
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import org.springframework.stereotype.Component;
@@ -26,7 +27,7 @@ public class MaquinaMapper {
                 .nome(request.nome())
                 .descricao(request.descricao())
                 .urlFoto(request.urlFoto())
-                .status("DISPONIVEL")
+                .status(STATUS_MAQUINA.OPERANDO)
                 .build();
     }
 
