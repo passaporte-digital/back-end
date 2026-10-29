@@ -126,4 +126,12 @@ public class MaquinaService {
 
         return "http://localhost:8080/uploads/" + nomeArquivo;
     }
+
+    public void atualizarStatus(Long id, String status){
+        Maquina maquina =  maquinaRepository.findById(id)
+                .orElseThrow();
+
+        maquina.setStatus(status);
+        maquinaRepository.save(maquina);
+    }
 }
