@@ -3,8 +3,10 @@ package br.com.passaportedigital.atendimento.interno.service;
 import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
 import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
 import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
+import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.identidade.publico.Role;
 import br.com.passaportedigital.identidade.publico.UserDto;
@@ -25,7 +27,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AtendimentoService {
+public class AtendimentoService implements AtendimentoContract {
 
     private final AtendimentoRepository atendimentoRepository;
     private final AtendimentoMapper atendimentoMapper;
@@ -101,10 +103,11 @@ public class AtendimentoService {
         return  atendimentoMapper.toResponse(atendimentoSalvo);
     }
 
-    @Transactional
-    public void excluir(Long id) {
-        Atendimento atendimento = buscarEntidadePorId(id);
-        atendimentoRepository.delete(atendimento);
+    // --- Implementação do AtendimentoContract (Contrato Público para outros módulos) ---
+
+    @Override
+    public List<CategoriaDto> contarPorCategoria() {
+        return atendimentoRepository.contarPorCategoriaTecnica();
     }
 
     private Atendimento buscarEntidadePorId(Long id) {

@@ -6,6 +6,8 @@ import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -27,7 +30,7 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 @Service
-public class MaquinaService {
+public class MaquinaService implements MaquinaContract {
 
     private final MaquinaRepository maquinaRepository;
     private final MaquinaMapper maquinaMapper;
@@ -99,7 +102,7 @@ public class MaquinaService {
 
         Maquina maquinaSalvo = maquinaRepository.save(maquina);
 
-        return maquinaMapper.toResponse(maquina);
+        return maquinaMapper.toResponse(maquinaSalvo);
     }
 
     /**
@@ -126,6 +129,28 @@ public class MaquinaService {
         arquivo.transferTo(caminho);
 
         return "http://localhost:8080/uploads/" + nomeArquivo;
+    }
+
+    // --- Implementação do MaquinaContract (Contrato Público entre módulos) ---
+
+    @Override
+    public long countEmManutencao() {
+        return maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO);
+    }
+
+    @Override
+    public long countOperando() {
+        return maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO);
+    }
+
+    @Override
+    public Optional<MaquinaResponse> findPublicById(Long id) {
+        return maquinaRepository.findById(id).map(maquinaMapper::toResponse);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return maquinaRepository.existsById(id);
     }
 
     public void atualizarStatus(Long id, String status){
