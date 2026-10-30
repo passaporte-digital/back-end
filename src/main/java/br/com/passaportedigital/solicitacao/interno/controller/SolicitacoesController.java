@@ -58,6 +58,7 @@ public class SolicitacoesController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('PROFESSOR')")
     public List<SolicitacaoResponse> listarTodas(){
         return solicitacaoService.listarTodas()
                 .stream()

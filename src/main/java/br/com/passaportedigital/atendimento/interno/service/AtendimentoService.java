@@ -57,6 +57,10 @@ public class AtendimentoService implements AtendimentoContract {
                     solicitacao.getMaquina().getId(),
                     atendimentoSalvo.getStatusMaquina()
             );
+
+            solicitacaoService.concluir(
+                    atendimentoSalvo.getSolicitacaoId()
+            );
         }
 
         return atendimentoMapper.toResponse(atendimentoSalvo);
@@ -97,6 +101,10 @@ public class AtendimentoService implements AtendimentoContract {
             maquinaService.atualizarStatus(
                     solicitacao.getMaquina().getId(),
                     atendimentoSalvo.getStatusMaquina()
+            );
+
+            solicitacaoService.concluir(
+                    atendimentoSalvo.getSolicitacaoId()
             );
         }
 

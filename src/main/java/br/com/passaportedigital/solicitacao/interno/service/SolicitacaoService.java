@@ -78,6 +78,15 @@ public class SolicitacaoService {
         return solicitacaoRepository.save(solicitacao);
     }
 
+    @Transactional
+    public Solicitacao concluir(Long solicitacaoId){
+        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+
+        solicitacao.setStatus("Concluída");
+
+        return solicitacaoRepository.save(solicitacao);
+    }
+
     public Solicitacao buscarPorId(Long solicitacaoId){
         return solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() ->
