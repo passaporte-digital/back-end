@@ -20,4 +20,5 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
         GROUP BY a.categoriaTecnica
     """)
     List<CategoriaDto> contarPorCategoriaTecnica();
+    boolean existsBySolicitacaoId(Long solicitacaoId);
 }

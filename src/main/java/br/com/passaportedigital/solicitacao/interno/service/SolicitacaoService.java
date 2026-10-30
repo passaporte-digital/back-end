@@ -64,6 +64,39 @@ public class SolicitacaoService {
         return solicitacaoRepository.save(salva);
     }
 
+    @Transactional
+    public Solicitacao encaminhar(
+            Long solicitacaoId,
+            String prioridade){
+        Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
+                .orElseThrow(() ->
+                        new NotFoundException("Solicitação não encontrada"));
+
+        solicitacao.setPrioridade(prioridade);
+        solicitacao.setStatus("Em manutenção");
+
+        return solicitacaoRepository.save(solicitacao);
+    }
+
+    @Transactional
+    public Solicitacao concluir(Long solicitacaoId){
+        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+
+        solicitacao.setStatus("Concluída");
+
+        return solicitacaoRepository.save(solicitacao);
+    }
+
+    public Solicitacao buscarPorId(Long solicitacaoId){
+        return solicitacaoRepository.findById(solicitacaoId)
+                .orElseThrow(() ->
+                        new NotFoundException("Solicitação não encontrada"));
+    }
+
+    public List<Solicitacao> listarTodas(){
+        return solicitacaoRepository.findAll();
+    }
+
     public List<Solicitacao> listarPorSolicitante(Long solicitanteId) {
         return solicitacaoRepository.findBySolicitanteId(solicitanteId);
     }

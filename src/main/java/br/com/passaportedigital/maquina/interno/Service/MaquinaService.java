@@ -1,9 +1,11 @@
+
 package br.com.passaportedigital.maquina.interno.Service;
 
 import br.com.passaportedigital.maquina.interno.Mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
@@ -149,5 +151,13 @@ public class MaquinaService implements MaquinaContract {
     @Override
     public boolean existsById(Long id) {
         return maquinaRepository.existsById(id);
+    }
+
+    public void atualizarStatus(Long id, String status){
+        Maquina maquina =  maquinaRepository.findById(id)
+                .orElseThrow();
+
+        maquina.setStatus(STATUS_MAQUINA.valueOf(status.trim().toUpperCase()));
+        maquinaRepository.save(maquina);
     }
 }

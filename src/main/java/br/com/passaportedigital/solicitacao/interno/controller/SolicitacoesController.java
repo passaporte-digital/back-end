@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
@@ -42,6 +44,26 @@ public class SolicitacoesController {
         );
 
         return SolicitacaoResponse.from(solicitacao);
+    }
+
+    @PatchMapping("/{id}/encaminhar")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public SolicitacaoResponse encaminhar(
+            @PathVariable Long id,
+            @RequestParam String prioridade){
+
+        var solicitacao = solicitacaoService.encaminhar(id, prioridade);
+
+        return SolicitacaoResponse.from(solicitacao);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<SolicitacaoResponse> listarTodas(){
+        return solicitacaoService.listarTodas()
+                .stream()
+                .map(SolicitacaoResponse::from)
+                .toList();
     }
 
     @GetMapping("/minhas")
