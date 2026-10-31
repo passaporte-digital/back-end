@@ -1,8 +1,8 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
 import br.com.passaportedigital.shared.config.SwaggerConfig;
-import br.com.passaportedigital.solicitacao.publico.RegistrarSolicitacaoRequest;
-import br.com.passaportedigital.solicitacao.publico.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.request.RegistrarSolicitacaoRequest;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -55,12 +55,8 @@ public class SolicitacoesController {
     }
 
     @GetMapping
-<<<<<<< Updated upstream
-    public List<SolicitacaoResponse> listarTodas(){
-=======
     @PreAuthorize("hasRole('PROFESSOR')")
     public List<SolicitacaoResponse> listarTodas() {
->>>>>>> Stashed changes
         return solicitacaoService.listarTodas()
                 .stream()
                 .map(SolicitacaoResponse::from)

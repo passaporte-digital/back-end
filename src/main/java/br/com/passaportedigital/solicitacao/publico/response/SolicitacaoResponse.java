@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.publico;
+package br.com.passaportedigital.solicitacao.publico.response;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 

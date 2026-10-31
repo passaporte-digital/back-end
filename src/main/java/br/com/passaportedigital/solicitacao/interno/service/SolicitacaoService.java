@@ -6,8 +6,8 @@ import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
-import br.com.passaportedigital.solicitacao.publico.SolicitacaoMensalDto;
-import br.com.passaportedigital.solicitacao.publico.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -73,9 +73,6 @@ public class SolicitacaoService implements SolicitacaoContract {
         return solicitacaoRepository.save(solicitacao);
     }
 
-<<<<<<< Updated upstream
-    public Solicitacao buscarPorId(Long solicitacaoId){
-=======
     @Transactional
     public Solicitacao concluir(Long solicitacaoId) {
         Solicitacao solicitacao = buscarPorId(solicitacaoId);
@@ -84,7 +81,6 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     public Solicitacao buscarPorId(Long solicitacaoId) {
->>>>>>> Stashed changes
         return solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
     }

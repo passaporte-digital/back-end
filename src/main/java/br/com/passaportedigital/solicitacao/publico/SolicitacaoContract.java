@@ -1,5 +1,8 @@
 package br.com.passaportedigital.solicitacao.publico;
 
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+
 import java.util.List;
 import java.util.Optional;
 
