@@ -1,7 +1,5 @@
 package br.com.passaportedigital.solicitacao.interno.entity;
 
-import br.com.passaportedigital.identidade.interno.usuario.UserAccount;
-import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,13 +21,11 @@ public class Solicitacao {
     @Column(nullable = false, unique = true, length = 30)
     private String numero;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "solicitante_id", nullable = false)
-    private UserAccount solicitante;
+    @Column(name = "solicitante_id", nullable = false)
+    private Long solicitanteId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "maquina_id", nullable = false)
-    private Maquina maquina;
+    @Column(name = "maquina_id", nullable = false)
+    private Long maquinaId;
 
     @Column(nullable = false, length = 50)
     private String tipo;

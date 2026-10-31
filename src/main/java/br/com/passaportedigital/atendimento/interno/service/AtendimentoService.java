@@ -52,7 +52,7 @@ public class AtendimentoService {
             );
 
             maquinaService.atualizarStatus(
-                    solicitacao.getMaquina().getId(),
+                    solicitacao.getMaquinaId(),
                     atendimentoSalvo.getStatusMaquina()
             );
         }
@@ -93,7 +93,7 @@ public class AtendimentoService {
             );
 
             maquinaService.atualizarStatus(
-                    solicitacao.getMaquina().getId(),
+                    solicitacao.getMaquinaId(),
                     atendimentoSalvo.getStatusMaquina()
             );
         }

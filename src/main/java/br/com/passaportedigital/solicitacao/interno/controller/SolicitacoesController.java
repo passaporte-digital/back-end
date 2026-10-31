@@ -1,20 +1,17 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
-import br.com.passaportedigital.solicitacao.interno.dto.RegistrarSolicitacaoRequest;
-import br.com.passaportedigital.solicitacao.interno.dto.SolicitacaoResponse;
+import br.com.passaportedigital.shared.config.SwaggerConfig;
+import br.com.passaportedigital.solicitacao.publico.RegistrarSolicitacaoRequest;
+import br.com.passaportedigital.solicitacao.publico.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import br.com.passaportedigital.shared.config.SwaggerConfig;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -50,7 +47,7 @@ public class SolicitacoesController {
     @PreAuthorize("hasRole('PROFESSOR')")
     public SolicitacaoResponse encaminhar(
             @PathVariable Long id,
-            @RequestParam String prioridade){
+            @RequestParam String prioridade) {
 
         var solicitacao = solicitacaoService.encaminhar(id, prioridade);
 
@@ -58,7 +55,12 @@ public class SolicitacoesController {
     }
 
     @GetMapping
+<<<<<<< Updated upstream
     public List<SolicitacaoResponse> listarTodas(){
+=======
+    @PreAuthorize("hasRole('PROFESSOR')")
+    public List<SolicitacaoResponse> listarTodas() {
+>>>>>>> Stashed changes
         return solicitacaoService.listarTodas()
                 .stream()
                 .map(SolicitacaoResponse::from)
@@ -77,6 +79,4 @@ public class SolicitacoesController {
                 .map(SolicitacaoResponse::from)
                 .toList();
     }
-
-
 }
