@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.interno.dto;
+package br.com.passaportedigital.solicitacao.publico.response;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 
@@ -19,7 +19,7 @@ public record SolicitacaoResponse(
         return new SolicitacaoResponse(
                 solicitacao.getId(),
                 solicitacao.getNumero(),
-                solicitacao.getMaquina().getId(),
+                solicitacao.getMaquinaId(),
                 solicitacao.getTipo(),
                 solicitacao.getDescricao(),
                 solicitacao.getPrioridade(),

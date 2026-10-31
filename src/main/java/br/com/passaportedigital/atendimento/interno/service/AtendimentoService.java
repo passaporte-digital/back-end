@@ -54,7 +54,7 @@ public class AtendimentoService implements AtendimentoContract {
             );
 
             maquinaService.atualizarStatus(
-                    solicitacao.getMaquina().getId(),
+                    solicitacao.getMaquinaId(),
                     atendimentoSalvo.getStatusMaquina()
             );
 
@@ -99,7 +99,7 @@ public class AtendimentoService implements AtendimentoContract {
             );
 
             maquinaService.atualizarStatus(
-                    solicitacao.getMaquina().getId(),
+                    solicitacao.getMaquinaId(),
                     atendimentoSalvo.getStatusMaquina()
             );
 
