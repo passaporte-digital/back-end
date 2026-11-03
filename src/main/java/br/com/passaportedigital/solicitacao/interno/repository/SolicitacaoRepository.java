@@ -1,6 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.repository;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
+import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,7 +14,7 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 
     List<Solicitacao> findBySolicitanteId(Long solicitanteId);
 
-    long countByStatusIgnoreCase(String status);
+    long countByStatus(STATUS_SOLICITACAO status);
 
     @Query("""
         SELECT new br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto(

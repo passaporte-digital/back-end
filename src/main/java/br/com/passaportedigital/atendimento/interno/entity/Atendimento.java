@@ -1,7 +1,10 @@
 package br.com.passaportedigital.atendimento.interno.entity;
 
+import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,11 +19,11 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Representa o registro de um atendimento realizado para uma solicitação.
+ * Representa o registro de um atendimento realizado para uma solicitaÃ§Ã£o.
  *
- * Os IDs de solicitação e professor são armazenados como números, sem importar
- * as entidades internas de outros módulos. A existência dos relacionamentos é
- * protegida pelas chaves estrangeiras já definidas no banco de dados.
+ * Os IDs de solicitaÃ§Ã£o e professor sÃ£o armazenados como nÃºmeros, sem importar
+ * as entidades internas de outros mÃ³dulos. A existÃªncia dos relacionamentos Ã©
+ * protegida pelas chaves estrangeiras jÃ¡ definidas no banco de dados.
  */
 @Entity
 @Table(name = "atendimento")
@@ -56,8 +59,9 @@ public class Atendimento {
     @Column(name = "categoria_tecnica", nullable = false, length = 50)
     private String categoriaTecnica;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private String status;
+    private STATUS_ATENDIMENTO status;
 
     @Column(name = "parecer_tecnico", nullable = false, length = 600)
     private String parecerTecnico;

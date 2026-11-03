@@ -20,7 +20,7 @@ public class AtendimentoMapper {
                 .nomeResponsavel(request.nomeResponsavel().trim())
                 .prioridade(request.prioridade().trim())
                 .categoriaTecnica(request.categoriaTecnica().trim())
-                .status(request.status().trim())
+                .status(request.status())
                 .parecerTecnico(request.parecerTecnico().trim())
                 .acoesPreventivas(request.acoesPreventivas().trim())
                 .acoesCorretivas(request.acoesCorretivas().trim())
@@ -34,7 +34,7 @@ public class AtendimentoMapper {
         atendimento.setNomeResponsavel(request.nomeResponsavel().trim());
         atendimento.setPrioridade(request.prioridade().trim());
         atendimento.setCategoriaTecnica(request.categoriaTecnica().trim());
-        atendimento.setStatus(request.status().trim());
+        atendimento.setStatus(request.status());
         atendimento.setParecerTecnico(request.parecerTecnico().trim());
         atendimento.setAcoesPreventivas(request.acoesPreventivas().trim());
         atendimento.setAcoesCorretivas(request.acoesCorretivas().trim());

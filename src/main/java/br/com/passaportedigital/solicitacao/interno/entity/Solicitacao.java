@@ -1,5 +1,6 @@
 package br.com.passaportedigital.solicitacao.interno.entity;
 
+import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -36,8 +37,9 @@ public class Solicitacao {
     @Column(nullable = false, length = 30)
     private String prioridade;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private String status;
+    private STATUS_SOLICITACAO status;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
@@ -46,6 +48,9 @@ public class Solicitacao {
     public void prePersist() {
         if (this.criadoEm == null) {
             this.criadoEm = LocalDateTime.now();
+        }
+        if (this.status == null) {
+            this.status = STATUS_SOLICITACAO.EM_ANALISE;
         }
     }
 }
