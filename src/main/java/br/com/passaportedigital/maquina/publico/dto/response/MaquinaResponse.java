@@ -32,7 +32,7 @@ public record MaquinaResponse(
                 description = "Status atual da máquina",
                 example = "ATIVA"
         )
-        String status,
+        br.com.passaportedigital.maquina.publico.STATUS_MAQUINA status,
 
         @Schema(
                 description = "URL da foto da máquina",

@@ -1,6 +1,7 @@
 package br.com.passaportedigital.maquina.interno.repository;
 
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Repository;
  * Fornece métodos de consulta e gerenciamento de máquinas no banco de dados.
  */
 @Repository
-public interface MaquinaRepository extends JpaRepository<Maquina , Long> {
+public interface MaquinaRepository extends JpaRepository<Maquina, Long> {
 
     /**
      * Verifica se já existe uma máquina com o código informado.
@@ -30,4 +31,11 @@ public interface MaquinaRepository extends JpaRepository<Maquina , Long> {
             nativeQuery = true
     )
     Long gerarProximoCodigo();
+
+    /**
+     * Consultas genéricas por status de domínio da máquina.
+     */
+    long countByStatus(STATUS_MAQUINA status);
+
+    long countByStatusNot(STATUS_MAQUINA status);
 }
