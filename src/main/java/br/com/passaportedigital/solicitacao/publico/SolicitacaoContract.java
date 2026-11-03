@@ -45,4 +45,9 @@ public interface SolicitacaoContract {
      * Busca dados públicos de uma solicitação pelo ID.
      */
     Optional<SolicitacaoResponse> findById(Long id);
+
+    /**
+     * Conclui uma solicitação pelo ID.
+     */
+    void concluir(Long solicitacaoId);
 }

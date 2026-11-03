@@ -2,9 +2,11 @@ package br.com.passaportedigital.solicitacao.interno.service;
 
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
+import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
@@ -46,7 +48,7 @@ public class SolicitacaoService implements SolicitacaoContract {
                 .tipo(tipo)
                 .descricao(descricao)
                 .prioridade(prioridade)
-                .status("Em análise")
+                .status(STATUS_SOLICITACAO.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
                 .numero("TEMP-" + System.nanoTime())
                 .build();
@@ -68,16 +70,26 @@ public class SolicitacaoService implements SolicitacaoContract {
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
         solicitacao.setPrioridade(prioridade);
-        solicitacao.setStatus("Em manutenção");
+        solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
 
         return solicitacaoRepository.save(solicitacao);
     }
 
+
     @Transactional
-    public Solicitacao concluir(Long solicitacaoId) {
+    @Override
+    public void concluir(Long solicitacaoId) {
         Solicitacao solicitacao = buscarPorId(solicitacaoId);
-        solicitacao.setStatus("Concluída");
-        return solicitacaoRepository.save(solicitacao);
+
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
+            return;
+        }
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
+            throw new ConflictException("Solicitação cancelada não pode ser concluída");
+        }
+
+        solicitacao.setStatus(STATUS_SOLICITACAO.CONCLUIDA);
+        solicitacaoRepository.save(solicitacao);
     }
 
     public Solicitacao buscarPorId(Long solicitacaoId) {
@@ -102,17 +114,17 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Override
     public long countEmAnalise() {
-        return solicitacaoRepository.countByStatusIgnoreCase("Em análise");
+        return solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.EM_ANALISE);
     }
 
     @Override
     public long countEmManutencao() {
-        return solicitacaoRepository.countByStatusIgnoreCase("Em manutenção");
+        return solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
     }
 
     @Override
     public long countConcluidas() {
-        return solicitacaoRepository.countByStatusIgnoreCase("Concluída");
+        return solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.CONCLUIDA);
     }
 
     @Override

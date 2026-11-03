@@ -1,5 +1,6 @@
 package br.com.passaportedigital.atendimento.publico.dto.response;
 
+import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -14,7 +15,7 @@ public record AtendimentoResponse(
         String nomeResponsavel,
         String prioridade,
         String categoriaTecnica,
-        String status,
+        STATUS_ATENDIMENTO status,
         String parecerTecnico,
         String acoesPreventivas,
         String acoesCorretivas,

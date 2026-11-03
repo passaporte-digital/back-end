@@ -4,21 +4,22 @@ import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
 import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
 import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
+import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.identidade.publico.Role;
 import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
-import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
+import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.com.passaportedigital.maquina.interno.Service.MaquinaService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,38 +33,29 @@ public class AtendimentoService implements AtendimentoContract {
     private final AtendimentoRepository atendimentoRepository;
     private final AtendimentoMapper atendimentoMapper;
     private final IdentityContract identityContract;
-    private final MaquinaService maquinaService;
-    private final SolicitacaoService solicitacaoService;
+    private final SolicitacaoContract solicitacaoContract;
+    private final MaquinaContract maquinaContract;
+
 
     @Transactional
-    public AtendimentoResponse criar(AtendimentoRequest request, Long professorAutenticadoId){
+    public AtendimentoResponse criar(AtendimentoRequest request, Long professorAutenticadoId) {
         validarProfessor(professorAutenticadoId);
 
         LocalDateTime dataInicio = LocalDateTime.now();
         validarDataFim(request.dataFim(), dataInicio);
 
-        Atendimento atendimento = atendimentoMapper.toEntity(
-                request,professorAutenticadoId,dataInicio
-        );
+        Atendimento atendimento = atendimentoRepository.save(
+                atendimentoMapper.toEntity(request, professorAutenticadoId, dataInicio));
 
-        Atendimento atendimentoSalvo = atendimentoRepository.save(atendimento);
+        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
+            var solicitacao = solicitacaoContract.findById(atendimento.getSolicitacaoId())
+                    .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
-        if("Concluído".equalsIgnoreCase(atendimentoSalvo.getStatus().trim())){
-            var solicitacao = solicitacaoService.buscarPorId(
-                    atendimentoSalvo.getSolicitacaoId()
-            );
-
-            maquinaService.atualizarStatus(
-                    solicitacao.getMaquinaId(),
-                    atendimentoSalvo.getStatusMaquina()
-            );
-
-            solicitacaoService.concluir(
-                    atendimentoSalvo.getSolicitacaoId()
-            );
+            maquinaContract.atualizarStatus(solicitacao.maquinaId(), atendimento.getStatusMaquina());
+            solicitacaoContract.concluir(atendimento.getSolicitacaoId());
         }
 
-        return atendimentoMapper.toResponse(atendimentoSalvo);
+        return atendimentoMapper.toResponse(atendimento);
     }
 
     public List<AtendimentoResponse> listarTodos() {
@@ -93,17 +85,17 @@ public class AtendimentoService implements AtendimentoContract {
 
         Atendimento atendimentoSalvo = atendimentoRepository.save(atendimento);
 
-        if("Concluído".equalsIgnoreCase(atendimentoSalvo.getStatus().trim())){
-            var solicitacao = solicitacaoService.buscarPorId(
+        if(STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimentoSalvo.getStatus())){
+            var solicitacao = solicitacaoContract.findById(
                     atendimentoSalvo.getSolicitacaoId()
-            );
+            ).orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
-            maquinaService.atualizarStatus(
-                    solicitacao.getMaquinaId(),
+            maquinaContract.atualizarStatus(
+                    solicitacao.maquinaId(),
                     atendimentoSalvo.getStatusMaquina()
             );
 
-            solicitacaoService.concluir(
+            solicitacaoContract.concluir(
                     atendimentoSalvo.getSolicitacaoId()
             );
         }
