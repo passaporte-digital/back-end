@@ -1,27 +1,29 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.identidade.interno.usuario.UserAccount;
-import br.com.passaportedigital.identidade.interno.usuario.UserRepository;
-import br.com.passaportedigital.maquina.interno.entity.Maquina;
-import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
+import br.com.passaportedigital.identidade.publico.IdentityContract;
+import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
+import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import br.com.passaportedigital.shared.exception.NotFoundException;
 
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class SolicitacaoService {
+public class SolicitacaoService implements SolicitacaoContract {
 
     private final SolicitacaoRepository solicitacaoRepository;
-    private final MaquinaRepository maquinaRepository;
-    private final UserRepository  userRepository;
+    private final MaquinaContract maquinaContract;
+    private final IdentityContract identityContract;
 
     @Transactional
     public Solicitacao registrar(
@@ -31,19 +33,16 @@ public class SolicitacaoService {
             String descricao,
             String prioridade) {
 
-        UserAccount solicitante = userRepository.findById(solicitanteId)
-                .orElseThrow(() ->
-                        new NotFoundException("Usuário não encontrado."));
+        identityContract.findById(solicitanteId)
+                .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
 
-
-        Maquina maquina = maquinaRepository.findById(maquinaId)
-                .orElseThrow(() ->
-                        new NotFoundException("Máquina não encontrada."));
-
+        if (!maquinaContract.existsById(maquinaId)) {
+            throw new NotFoundException("Máquina não encontrada.");
+        }
 
         Solicitacao solicitacao = Solicitacao.builder()
-                .solicitante(solicitante)
-                .maquina(maquina)
+                .solicitanteId(solicitanteId)
+                .maquinaId(maquinaId)
                 .tipo(tipo)
                 .descricao(descricao)
                 .prioridade(prioridade)
@@ -52,20 +51,82 @@ public class SolicitacaoService {
                 .numero("TEMP-" + System.nanoTime())
                 .build();
 
-
         Solicitacao salva = solicitacaoRepository.save(solicitacao);
-
 
         salva.setNumero(
                 String.format("SOL-%d-%04d", Year.now().getValue(), salva.getId())
         );
 
-
         return solicitacaoRepository.save(salva);
+    }
+
+    @Transactional
+    public Solicitacao encaminhar(
+            Long solicitacaoId,
+            String prioridade) {
+        Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+
+        solicitacao.setPrioridade(prioridade);
+        solicitacao.setStatus("Em manutenção");
+
+        return solicitacaoRepository.save(solicitacao);
+    }
+
+    @Transactional
+    public Solicitacao concluir(Long solicitacaoId) {
+        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        solicitacao.setStatus("Concluída");
+        return solicitacaoRepository.save(solicitacao);
+    }
+
+    public Solicitacao buscarPorId(Long solicitacaoId) {
+        return solicitacaoRepository.findById(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
+    public List<Solicitacao> listarTodas() {
+        return solicitacaoRepository.findAll();
     }
 
     public List<Solicitacao> listarPorSolicitante(Long solicitanteId) {
         return solicitacaoRepository.findBySolicitanteId(solicitanteId);
     }
 
+    // --- Implementação do SolicitacaoContract (Contrato Público para outros módulos) ---
+
+    @Override
+    public long countTotal() {
+        return solicitacaoRepository.count();
+    }
+
+    @Override
+    public long countEmAnalise() {
+        return solicitacaoRepository.countByStatusIgnoreCase("Em análise");
+    }
+
+    @Override
+    public long countEmManutencao() {
+        return solicitacaoRepository.countByStatusIgnoreCase("Em manutenção");
+    }
+
+    @Override
+    public long countConcluidas() {
+        return solicitacaoRepository.countByStatusIgnoreCase("Concluída");
+    }
+
+    @Override
+    public List<SolicitacaoMensalDto> contarPorMes() {
+        return solicitacaoRepository.contarSolicitacoesPorMes();
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return solicitacaoRepository.existsById(id);
+    }
+
+    @Override
+    public Optional<SolicitacaoResponse> findById(Long id) {
+        return solicitacaoRepository.findById(id).map(SolicitacaoResponse::from);
+    }
 }
