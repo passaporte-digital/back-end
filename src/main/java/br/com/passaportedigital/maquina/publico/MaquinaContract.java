@@ -28,4 +28,9 @@ public interface MaquinaContract {
      * Verifica se uma máquina existe pelo ID.
      */
     boolean existsById(Long id);
+
+    /**
+     * Atualiza o status da máquina pelo ID.
+     */
+    void atualizarStatus(Long id, String status);
 }
