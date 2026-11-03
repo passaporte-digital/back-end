@@ -59,6 +59,7 @@ public class AtendimentoController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('PROFESSOR')")
+
     @Operation(summary = "Buscar atendimento", description = "Busca um atendimento pelo ID.")
     @ApiResponse(responseCode = "200", description = "Atendimento encontrado")
     @ApiResponse(responseCode = "404", description = "Atendimento não encontrado")
