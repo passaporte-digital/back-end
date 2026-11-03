@@ -150,4 +150,13 @@ public class MaquinaService implements MaquinaContract {
     public boolean existsById(Long id) {
         return maquinaRepository.existsById(id);
     }
+
+    @Override
+    public void atualizarStatus(Long id, String status) {
+        Maquina maquina = maquinaRepository.findById(id)
+                .orElseThrow();
+
+        maquina.setStatus(STATUS_MAQUINA.valueOf(status.trim().toUpperCase()));
+        maquinaRepository.save(maquina);
+    }
 }
