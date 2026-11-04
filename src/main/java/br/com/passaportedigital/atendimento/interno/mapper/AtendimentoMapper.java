@@ -18,8 +18,8 @@ public class AtendimentoMapper {
                 .dataInicio(dataInicio)
                 .dataFim(request.dataFim())
                 .nomeResponsavel(request.nomeResponsavel().trim())
-                .prioridade(request.prioridade().trim())
-                .categoriaTecnica(request.categoriaTecnica().trim())
+                .prioridade(request.prioridade())
+                .categoriaTecnica(request.categoriaTecnica())
                 .status(request.status())
                 .parecerTecnico(request.parecerTecnico().trim())
                 .acoesPreventivas(request.acoesPreventivas().trim())
@@ -32,8 +32,8 @@ public class AtendimentoMapper {
     public void updateEntity(AtendimentoRequest request, Atendimento atendimento) {
         atendimento.setDataFim(request.dataFim());
         atendimento.setNomeResponsavel(request.nomeResponsavel().trim());
-        atendimento.setPrioridade(request.prioridade().trim());
-        atendimento.setCategoriaTecnica(request.categoriaTecnica().trim());
+        atendimento.setPrioridade(request.prioridade());
+        atendimento.setCategoriaTecnica(request.categoriaTecnica());
         atendimento.setStatus(request.status());
         atendimento.setParecerTecnico(request.parecerTecnico().trim());
         atendimento.setAcoesPreventivas(request.acoesPreventivas().trim());
