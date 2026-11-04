@@ -1,4 +1,4 @@
-﻿package br.com.passaportedigital.shared.config;
+package br.com.passaportedigital.shared.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
