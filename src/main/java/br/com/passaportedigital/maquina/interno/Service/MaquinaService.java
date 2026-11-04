@@ -7,21 +7,15 @@ import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicado
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
+import br.com.passaportedigital.shared.storage.ArmazenamentoImagemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Serviço responsável pelas operações de negócio relacionadas às máquinas.
@@ -34,6 +28,7 @@ public class MaquinaService implements MaquinaContract {
 
     private final MaquinaRepository maquinaRepository;
     private final MaquinaMapper maquinaMapper;
+    private final ArmazenamentoImagemService armazenamentoImagem;
 
     /**
      * Cadastra uma nova máquina no banco de dados.
@@ -106,29 +101,14 @@ public class MaquinaService implements MaquinaContract {
     }
 
     /**
-     * Faz upload de uma imagem para uma pasta local e retorna a URL de acesso.
+     * Envia a imagem da máquina para o Cloudinary e retorna a URL pública.
+     * O front guarda essa URL no campo urlFoto ao cadastrar/atualizar a máquina.
      *
      * @param arquivo arquivo de imagem enviado pelo front-end
-     * @return URL pública da imagem salva
-     * @throws IOException em caso de falha ao salvar o arquivo em disco
+     * @return URL pública da imagem salva no Cloudinary
      */
-    public String uploadImagem(MultipartFile arquivo) throws IOException {
-        if (arquivo.isEmpty()) {
-            throw new IllegalArgumentException("Arquivo não pode ser vazio");
-        }
-
-        String nomeOriginal = StringUtils.cleanPath(arquivo.getOriginalFilename());
-        String nomeArquivo = UUID.randomUUID().toString() + "_" + nomeOriginal;
-
-        Path diretorio = Paths.get("uploads");
-        if (!Files.exists(diretorio)) {
-            Files.createDirectories(diretorio);
-        }
-
-        Path caminho = diretorio.resolve(nomeArquivo);
-        arquivo.transferTo(caminho);
-
-        return "http://localhost:8080/uploads/" + nomeArquivo;
+    public String uploadImagem(MultipartFile arquivo) {
+        return armazenamentoImagem.salvar(arquivo, "maquinas").url();
     }
 
     // --- Implementação do MaquinaContract (Contrato Público entre módulos) ---
