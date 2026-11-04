@@ -1,6 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
 import br.com.passaportedigital.shared.config.SwaggerConfig;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.request.RegistrarSolicitacaoRequest;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
@@ -47,7 +48,7 @@ public class SolicitacoesController {
     @PreAuthorize("hasRole('PROFESSOR')")
     public SolicitacaoResponse encaminhar(
             @PathVariable Long id,
-            @RequestParam String prioridade) {
+            @RequestParam PRIORIDADE prioridade) {
 
         var solicitacao = solicitacaoService.encaminhar(id, prioridade);
 
