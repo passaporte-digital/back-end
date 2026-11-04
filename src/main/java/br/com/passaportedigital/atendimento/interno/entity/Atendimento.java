@@ -1,30 +1,13 @@
 package br.com.passaportedigital.atendimento.interno.entity;
 
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-/**
- * Representa o registro de um atendimento realizado para uma solicitaÃ§Ã£o.
- *
- * Os IDs de solicitaÃ§Ã£o e professor sÃ£o armazenados como nÃºmeros, sem importar
- * as entidades internas de outros mÃ³dulos. A existÃªncia dos relacionamentos Ã©
- * protegida pelas chaves estrangeiras jÃ¡ definidas no banco de dados.
- */
 @Entity
 @Table(name = "atendimento")
 @Getter
@@ -53,11 +36,13 @@ public class Atendimento {
     @Column(name = "nome_responsavel", nullable = false, length = 50)
     private String nomeResponsavel;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String prioridade;
+    private PRIORIDADE prioridade;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "categoria_tecnica", nullable = false, length = 50)
-    private String categoriaTecnica;
+    private CATEGORIA_TECNICA categoriaTecnica;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
