@@ -1,5 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.entity;
 
+import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import jakarta.persistence.*;
 import lombok.*;
@@ -29,13 +31,13 @@ public class Solicitacao {
     private Long maquinaId;
 
     @Column(nullable = false, length = 50)
-    private String tipo;
+    private CATEGORIA_TECNICA tipo;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
     @Column(nullable = false, length = 30)
-    private String prioridade;
+    private PRIORIDADE prioridade;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

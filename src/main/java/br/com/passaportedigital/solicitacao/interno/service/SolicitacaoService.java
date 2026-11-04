@@ -6,6 +6,8 @@ import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
+import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
@@ -31,9 +33,13 @@ public class SolicitacaoService implements SolicitacaoContract {
     public Solicitacao registrar(
             Long solicitanteId,
             Long maquinaId,
-            String tipo,
+            CATEGORIA_TECNICA tipo,
             String descricao,
-            String prioridade) {
+            PRIORIDADE prioridade) {
+
+        if (tipo == null) {
+            throw new IllegalArgumentException("Categoria técnica é obrigatória.");
+        }
 
         identityContract.findById(solicitanteId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
@@ -45,7 +51,7 @@ public class SolicitacaoService implements SolicitacaoContract {
         Solicitacao solicitacao = Solicitacao.builder()
                 .solicitanteId(solicitanteId)
                 .maquinaId(maquinaId)
-                .tipo(tipo)
+                .tipo(tipo) // agora vem do usuário
                 .descricao(descricao)
                 .prioridade(prioridade)
                 .status(STATUS_SOLICITACAO.EM_ANALISE)
@@ -65,7 +71,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     @Transactional
     public Solicitacao encaminhar(
             Long solicitacaoId,
-            String prioridade) {
+            PRIORIDADE prioridade) {
         Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
