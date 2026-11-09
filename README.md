@@ -110,28 +110,29 @@ No pacote de código analisado, a aplicação Spring Boot está dentro da pasta 
 
 ```text
 back-end/
-├── README.md
 └── Passaporte.digital/
     ├── .mvn/
     │   └── wrapper/
-    ├── mvnw
-    ├── mvnw.cmd
-    ├── pom.xml
     └── src/
         ├── main/
-        │   ├── java/Projeto/Passaporte/digital/
-        │   │   ├── AnexoSolicitacao/
-        │   │   ├── Atendimento/
-        │   │   ├── Maquina/
-        │   │   ├── ParecerTecnico/
+        │   ├── java/br.com.passaportedigital
+        │   │   ├── atendimento/
+        │   │   ├── dashboard/
+        │   │   ├── identidade/
+        │   │   ├── maquina/
         │   │   ├── Perfil/
-        │   │   ├── Solicitacao/
-        │   │   ├── Usuario/
-        │   │   ├── Execption/
+        │   │   ├── shared/
+        │   │   ├── solicitacao/
         │   │   └── Application.java
         │   └── resources/
         │       └── application.properties
         └── test/
+        ├── .env.example
+        ├── .gitignore
+        ├── mvnw
+        ├── mvnw.cmd
+        ├── pom.xml
+        └── README.md
 ```
 
 Os pacotes são organizados por domínio. Conforme a implementação evolui, cada módulo pode conter entidades, DTOs, repositórios, serviços, mappers e controllers.
@@ -150,7 +151,7 @@ Os pacotes são organizados por domínio. Conforme a implementação evolui, cad
 Use a URL do repositório disponibilizada pela organização:
 
 ```bash
-git clone <URL_DO_REPOSITORIO_BACK_END>
+git clone <(https://github.com/passaporte-digital/back-end.git)>
 cd back-end/Passaporte.digital
 ```
 
