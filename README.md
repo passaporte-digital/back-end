@@ -120,10 +120,9 @@ back-end/
         │   │   ├── dashboard/
         │   │   ├── identidade/
         │   │   ├── maquina/
-        │   │   ├── Perfil/
         │   │   ├── shared/
         │   │   ├── solicitacao/
-        │   │   └── Application.java
+        │   │   └── PassaporteDigitalApplication.java
         │   └── resources/
         │       └── application.properties
         └── test/
