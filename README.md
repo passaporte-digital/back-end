@@ -79,9 +79,18 @@ spring.datasource.username=${DB_USERNAME}
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
 
-spring.jpa.hibernate.ddl-auto=none
+spring.jpa.hibernate.ddl-auto=noneF
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
+
+app.jwt.secret=${JWT_SECRET} 
+
+cloudinary.cloud-name=${CLOUDINARY_CLOUD_NAME}
+cloudinary.api-key=${CLOUDINARY_API_KEY}
+cloudinary.api-secret=${CLOUDINARY_API_SECRET}
+
+# CORS
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
 ```
 
 Configure as variáveis no ambiente em que a aplicação será executada.
@@ -110,26 +119,41 @@ No pacote de código analisado, a aplicação Spring Boot está dentro da pasta 
 
 ```text
 back-end/
-└── Passaporte.digital/
-    ├── .mvn/
-    │   └── wrapper/
-    └── src/
-        ├── main/
-        │   ├── java/br.com.passaportedigital
-        │   │   ├── atendimento/
-        │   │   ├── dashboard/
-        │   │   ├── identidade/
-        │   │   ├── maquina/
-        │   │   ├── shared/
-        │   │   ├── solicitacao/
-        │   │   └── PassaporteDigitalApplication.java
-        │   └── resources/
-        │       └── application.properties
-        └── test/
+├── src/
+│   ├── main/
+│   │   ├── java/br/com/passaportedigital/
+│   │   │   ├── atendimento/
+│   │   │   │   ├── interno/
+│   │   │   │   └── publico/
+│   │   │   ├── dashboard/
+│   │   │   │   ├── interno/
+│   │   │   │   └── publico/
+│   │   │   ├── identidade/
+│   │   │   │   ├── interno/
+│   │   │   │   └── publico/
+│   │   │   ├── maquina/
+│   │   │   │   ├── interno/
+│   │   │   │   └── publico/
+│   │   │   ├── shared/
+│   │   │   │   ├── config/
+│   │   │   │   ├── exception/
+│   │   │   │   ├── storage/
+│   │   │   │   └── web/
+│   │   │   └── solicitacao/
+│   │   │       ├── interno/
+│   │   │       └── publico/
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── data.sql
+│   │       └── sql/
+│   └── test/
 ├── .env.example
 ├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
 ├── mvnw
 ├── mvnw.cmd
+├── nginx.conf
 ├── pom.xml
 └── README.md
 ```
@@ -190,16 +214,31 @@ A porta padrão do Spring Boot é `8080`, a menos que outra porta seja definida 
 ./mvnw test
 ```
 
-## Endpoints
+## Endpoints da API
 
 No código-fonte analisado, o controller de usuários está mapeado em `/api/usuarios` e contém as seguintes operações:
 
-| Método | Endpoint | Operação |
+| Método | Endpoint | Descrição |
 |---|---|---|
-| `POST` | `/api/usuarios` | Cadastra um usuário. |
-| `GET` | `/api/usuarios` | Lista os usuários. |
-| `GET` | `/api/usuarios/{id}` | Consulta um usuário pelo ID. |
-| `PUT` | `/api/usuarios/{id}` | Atualiza um usuário. |
+| POST | `/auth/login` | Realizar login |
+| POST | `/auth/registro` | Registrar usuário |
+| GET | `/users/me` | Consultar usuário autenticado |
+| POST | `/maquinas` | Cadastrar máquina |
+| GET | `/maquinas` | Listar máquinas |
+| GET | `/maquinas/{id}` | Buscar máquina por ID |
+| PUT | `/maquinas/{id}` | Atualizar máquina |
+| POST | `/maquinas/upload` | Enviar imagem de máquina |
+| POST | `/solicitacoes` | Registrar solicitação |
+| GET | `/solicitacoes` | Listar solicitações |
+| GET | `/solicitacoes/minhas` | Listar solicitações do usuário |
+| PATCH | `/solicitacoes/{id}/encaminhar` | Encaminhar solicitação |
+| POST | `/solicitacoes/{solicitacaoId}/anexos` | Adicionar anexo |
+| GET | `/solicitacoes/{solicitacaoId}/anexos` | Listar anexos |
+| POST | `/atendimentos` | Registrar atendimento |
+| GET | `/atendimentos` | Listar atendimentos |
+| GET | `/atendimentos/{id}` | Consultar atendimento por ID |
+| PUT | `/atendimentos/{id}` | Atualizar atendimento |
+| GET | `/dashboard` | Consultar dados do dashboard |
 
 Os demais módulos e endpoints devem ser conferidos na branch atual antes de ampliar esta tabela. O front-end também possui chamadas para autenticação (`/auth/login`), usuário atual (`/users/me`), máquinas (`/maquinas`) e solicitações (`/solicitacoes`); confirme que esses contratos estão implementados e alinhados entre os dois repositórios.
 
