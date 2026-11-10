@@ -1,31 +1,80 @@
 services:
-  app:
+  # =========================================================
+  # 1. BANCO DE DADOS (PostgreSQL)
+  # =========================================================
+  db:
+    image: postgres:16-alpine
+    container_name: passaporte-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-passaporte_digital}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgrespassword}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - passaporte-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${POSTGRES_DB:-passaporte_digital}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # =========================================================
+  # 2. BACK-END (Spring Boot API na porta 8081)
+  # =========================================================
+  backend:
+    # ...
+    env_file:
+      - .env
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: passaporte-digital-api
+    container_name: passaporte-backend
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       - SERVER_PORT=8080
-    networks:
-      - passaporte-net
-    expose:
-      - "8080"
-
-  nginx:
-    image: nginx:alpine
-    container_name: passaporte-digital-nginx
-    restart: unless-stopped
+      - DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB:-passaporte_digital}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgrespassword}
+      - JWT_SECRET=${JWT_SECRET:-uma-chave-bem-grande-com-pelo-menos-256-bits-para-hs256!!}
     ports:
-      - "8081:80"
+      - "8081:8080"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./uploads:/app/uploads
     depends_on:
-      - app
+      db:
+        condition: service_healthy
     networks:
       - passaporte-net
+
+  # =========================================================
+  # 3. FRONT-END (Next.js Standalone na porta 3000)
+  # =========================================================
+  frontend:
+    build:
+      context: ../front-end/front-end
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://backend:8080
+    container_name: passaporte-frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - NEXT_PUBLIC_API_URL=http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - passaporte-net
+
+volumes:
+  pgdata:
 
 networks:
   passaporte-net:
