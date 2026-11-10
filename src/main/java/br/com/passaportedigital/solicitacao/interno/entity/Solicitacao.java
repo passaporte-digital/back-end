@@ -30,12 +30,14 @@ public class Solicitacao {
     @Column(name = "maquina_id", nullable = false)
     private Long maquinaId;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private CATEGORIA_TECNICA tipo;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private PRIORIDADE prioridade;
 
