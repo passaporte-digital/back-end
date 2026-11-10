@@ -1,21 +1,25 @@
-
 package br.com.passaportedigital.maquina.interno.Service;
+
 
 import br.com.passaportedigital.maquina.interno.Mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
+import br.com.passaportedigital.shared.exception.InvalidDataException;
+import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.shared.storage.ArmazenamentoImagemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+
 import java.util.List;
 import java.util.Optional;
+
 
 /**
  * Serviço responsável pelas operações de negócio relacionadas às máquinas.
@@ -26,9 +30,11 @@ import java.util.Optional;
 @Service
 public class MaquinaService implements MaquinaContract {
 
+
     private final MaquinaRepository maquinaRepository;
     private final MaquinaMapper maquinaMapper;
     private final ArmazenamentoImagemService armazenamentoImagem;
+
 
     /**
      * Cadastra uma nova máquina no banco de dados.
@@ -38,20 +44,27 @@ public class MaquinaService implements MaquinaContract {
      */
     public MaquinaResponse save(MaquinaRequest request) {
 
+
         Long numero = maquinaRepository.gerarProximoCodigo();
 
+
         String codigo = String.format("MAQ-%03d", numero);
+
 
         if (maquinaRepository.existsByCodigo(codigo)) {
             throw new IdentificadorDuplicadoException(codigo);
         }
 
+
         Maquina maquina = maquinaMapper.toEntity(request, codigo);
+
 
         Maquina maquinaSalva = maquinaRepository.save(maquina);
 
+
         return maquinaMapper.toResponse(maquinaSalva);
     }
+
 
     /**
      * Busca todas as máquinas cadastradas.
@@ -60,25 +73,28 @@ public class MaquinaService implements MaquinaContract {
      */
     public List<MaquinaResponse> findALl() {
 
+
         return maquinaRepository.findAll().stream()
                 .map(maquinaMapper::toResponse)
                 .toList();
     }
+
 
     /**
      * Busca uma máquina pelo seu identificador.
      *
      * @param id identificador da máquina
      * @return dados da máquina encontrada
-     * @throws java.util.NoSuchElementException caso não exista uma máquina com o ID informado
+     * @throws NotFoundException caso não exista uma máquina com o ID informado
      */
     public MaquinaResponse findById(Long id) {
 
         Maquina maquina = maquinaRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
         return maquinaMapper.toResponse(maquina);
     }
+
 
     /**
      * Atualiza os dados de uma máquina existente.
@@ -86,19 +102,23 @@ public class MaquinaService implements MaquinaContract {
      * @param request novos dados da máquina
      * @param id identificador da máquina que será atualizada
      * @return dados da máquina após a atualização
-     * @throws java.util.NoSuchElementException caso não exista uma máquina com o ID informado
+     * @throws NotFoundException caso não exista uma máquina com o ID informado
      */
     public MaquinaResponse update(MaquinaRequest request, Long id) {
 
+
         Maquina maquina = maquinaRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
         maquinaMapper.EntityUpdate(request, maquina);
 
+
         Maquina maquinaSalvo = maquinaRepository.save(maquina);
+
 
         return maquinaMapper.toResponse(maquinaSalvo);
     }
+
 
     /**
      * Envia a imagem da máquina para o Cloudinary e retorna a URL pública.
@@ -111,34 +131,45 @@ public class MaquinaService implements MaquinaContract {
         return armazenamentoImagem.salvar(arquivo, "maquinas").url();
     }
 
+
     // --- Implementação do MaquinaContract (Contrato Público entre módulos) ---
+
 
     @Override
     public long countEmManutencao() {
         return maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO);
     }
 
+
     @Override
     public long countOperando() {
         return maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO);
     }
+
 
     @Override
     public Optional<MaquinaResponse> findPublicById(Long id) {
         return maquinaRepository.findById(id).map(maquinaMapper::toResponse);
     }
 
+
     @Override
     public boolean existsById(Long id) {
         return maquinaRepository.existsById(id);
     }
 
+
     @Override
     public void atualizarStatus(Long id, String status) {
         Maquina maquina = maquinaRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
-        maquina.setStatus(STATUS_MAQUINA.valueOf(status.trim().toUpperCase()));
+
+        try {
+            maquina.setStatus(STATUS_MAQUINA.valueOf(status.trim().toUpperCase()));
+        } catch (IllegalArgumentException ex) {
+            throw new InvalidDataException("Status da máquina inválido: " + status);
+        }
         maquinaRepository.save(maquina);
     }
 }
