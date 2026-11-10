@@ -126,12 +126,12 @@ back-end/
         │   └── resources/
         │       └── application.properties
         └── test/
-        ├── .env.example
-        ├── .gitignore
-        ├── mvnw
-        ├── mvnw.cmd
-        ├── pom.xml
-        └── README.md
+├── .env.example
+├── .gitignore
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
 Os pacotes são organizados por domínio. Conforme a implementação evolui, cada módulo pode conter entidades, DTOs, repositórios, serviços, mappers e controllers.
@@ -150,8 +150,8 @@ Os pacotes são organizados por domínio. Conforme a implementação evolui, cad
 Use a URL do repositório disponibilizada pela organização:
 
 ```bash
-git clone <(https://github.com/passaporte-digital/back-end.git)>
-cd back-end/Passaporte.digital
+git clone https://github.com/passaporte-digital/back-end.git
+cd back-end
 ```
 
 Se o `pom.xml` estiver diretamente na raiz do clone da sua branch, entre apenas na pasta do repositório e ignore o `cd Passaporte.digital`.
