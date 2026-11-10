@@ -50,7 +50,7 @@ public class SolicitacoesController {
             @PathVariable Long id,
             @RequestParam PRIORIDADE prioridade) {
 
-        var solicitacao = solicitacaoService.encaminhar(id, prioridade);
+        var solicitacao = solicitacaoService.encaminharSolicitacao(id, prioridade);
 
         return SolicitacaoResponse.from(solicitacao);
     }

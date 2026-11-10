@@ -2,6 +2,7 @@ package br.com.passaportedigital.atendimento.interno.mapper;
 
 import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
+import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,28 @@ import java.time.LocalDateTime;
 /** Converte os DTOs públicos para a entidade interna e vice-versa. */
 @Component
 public class AtendimentoMapper {
+
+    public Atendimento encaminhar(EncaminharSolicitacaoRequest request, Long professorId, LocalDateTime dataInicio) {
+        return Atendimento.builder()
+                .solicitacaoId(request.solicitacaoId())
+                .professorId(professorId)
+                .dataInicio(dataInicio)
+                .nomeResponsavel(request.nomeResponsavel().trim())
+                .prioridade(request.prioridade())
+                .categoriaTecnica(request.categoriaTecnica())
+                .status(br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO.EM_ANDAMENTO)
+                .parecerTecnico("Aguardando avaliação técnica")
+                .acoesPreventivas("A definir após avaliação técnica")
+                .acoesCorretivas("A definir após avaliação técnica")
+                .statusMaquina("EM_MANUTENCAO")
+                .build();
+    }
+
+    public void atualizarEncaminhamento(EncaminharSolicitacaoRequest request, Atendimento atendimento) {
+        atendimento.setNomeResponsavel(request.nomeResponsavel().trim());
+        atendimento.setPrioridade(request.prioridade());
+        atendimento.setCategoriaTecnica(request.categoriaTecnica());
+    }
 
     public Atendimento toEntity(AtendimentoRequest request, Long professorId, LocalDateTime dataInicio) {
         return Atendimento.builder()

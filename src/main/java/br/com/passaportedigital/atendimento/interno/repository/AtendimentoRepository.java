@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> {
@@ -21,4 +22,5 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
     """)
     List<CategoriaDto> contarPorCategoriaTecnica();
     boolean existsBySolicitacaoId(Long solicitacaoId);
+    Optional<Atendimento> findFirstBySolicitacaoIdOrderByDataInicioDesc(Long solicitacaoId);
 }
