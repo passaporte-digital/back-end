@@ -2,6 +2,7 @@ package br.com.passaportedigital.atendimento.interno.controller;
 
 import br.com.passaportedigital.atendimento.interno.service.AtendimentoService;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
+import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +37,18 @@ import java.util.List;
 public class AtendimentoController {
 
     private final AtendimentoService atendimentoService;
+
+    @PostMapping("/encaminhar")
+    @PreAuthorize("hasRole('PROFESSOR')")
+    @Operation(summary = "Encaminhar solicitação", description = "Registra ou atualiza prioridade, categoria técnica e responsável de um atendimento em andamento.")
+    @ApiResponse(responseCode = "200", description = "Encaminhamento registrado")
+    @ApiResponse(responseCode = "400", description = "Dados inválidos")
+    public ResponseEntity<AtendimentoResponse> encaminhar(
+            @Valid @RequestBody EncaminharSolicitacaoRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        Long professorId = Long.valueOf(jwt.getSubject());
+        return ResponseEntity.ok(atendimentoService.encaminhar(request, professorId));
+    }
 
     @PostMapping
     @PreAuthorize("hasRole('PROFESSOR')")

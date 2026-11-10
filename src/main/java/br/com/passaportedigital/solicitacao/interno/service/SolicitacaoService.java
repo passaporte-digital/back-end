@@ -69,7 +69,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     @Transactional
-    public Solicitacao encaminhar(
+    public Solicitacao encaminharSolicitacao(
             Long solicitacaoId,
             PRIORIDADE prioridade) {
         Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
@@ -79,6 +79,11 @@ public class SolicitacaoService implements SolicitacaoContract {
         solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
 
         return solicitacaoRepository.save(solicitacao);
+    }
+
+    @Override
+    public void encaminhar(Long solicitacaoId, PRIORIDADE prioridade) {
+        encaminharSolicitacao(solicitacaoId, prioridade);
     }
 
 
