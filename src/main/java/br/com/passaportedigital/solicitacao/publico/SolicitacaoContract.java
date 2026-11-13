@@ -52,5 +52,7 @@ public interface SolicitacaoContract {
      */
     void concluir(Long solicitacaoId);
 
+    void reabrirParaManutencao(Long solicitacaoId);
+
     void encaminhar(Long solicitacaoId, PRIORIDADE prioridade);
 }

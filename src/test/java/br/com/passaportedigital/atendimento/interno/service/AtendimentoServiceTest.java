@@ -1,0 +1,203 @@
+package br.com.passaportedigital.atendimento.interno.service;
+
+import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
+import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
+import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
+import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
+import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
+import br.com.passaportedigital.identidade.publico.IdentityContract;
+import br.com.passaportedigital.identidade.publico.Role;
+import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.shared.exception.ConflictException;
+import br.com.passaportedigital.shared.exception.InvalidDataException;
+import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
+import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class AtendimentoServiceTest {
+
+    private static final Long PROFESSOR_ID = 7L;
+    private static final Long SOLICITACAO_ID = 12L;
+    private static final Long MAQUINA_ID = 23L;
+
+    @Mock AtendimentoRepository atendimentoRepository;
+    @Spy AtendimentoMapper atendimentoMapper = new AtendimentoMapper();
+    @Mock IdentityContract identityContract;
+    @Mock SolicitacaoContract solicitacaoContract;
+    @Mock MaquinaContract maquinaContract;
+
+    @InjectMocks AtendimentoService atendimentoService;
+
+    @Test
+    void criarComMaquinaEmManutencaoMantemAtendimentoAberto() {
+        prepararDependenciasDeCriacao();
+
+        AtendimentoResponse resultado = atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.EM_MANUTENCAO),
+                PROFESSOR_ID);
+
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.dataFim()).isNull();
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO.name());
+        verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
+        verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
+    }
+
+    @Test
+    void criarComMaquinaParadaMantemAtendimentoAbertoMesmoSemDataFim() {
+        prepararDependenciasDeCriacao();
+
+        AtendimentoResponse resultado = atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.CONCLUIDO, null, STATUS_MAQUINA.PARADA),
+                PROFESSOR_ID);
+
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.dataFim()).isNull();
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA.name());
+        verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
+        verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
+    }
+
+    @Test
+    void criarComMaquinaOperandoConcluiAtendimentoESolicitacao() {
+        prepararDependenciasDeCriacao();
+
+        AtendimentoResponse resultado = atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.OPERANDO),
+                PROFESSOR_ID);
+
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.CONCLUIDO);
+        assertThat(resultado.dataFim()).isNotNull();
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO.name());
+        verify(solicitacaoContract).concluir(SOLICITACAO_ID);
+        verify(solicitacaoContract, never()).reabrirParaManutencao(SOLICITACAO_ID);
+    }
+
+    @Test
+    void atualizarParecerConcluidoComMaquinaParadaReabreAtendimentoESolicitacao() {
+        Atendimento atendimento = Atendimento.builder()
+                .id(3L)
+                .solicitacaoId(SOLICITACAO_ID)
+                .professorId(PROFESSOR_ID)
+                .dataInicio(LocalDateTime.now().minusDays(1))
+                .dataFim(LocalDateTime.now().minusHours(1))
+                .nomeResponsavel("Responsável")
+                .prioridade(PRIORIDADE.ALTA)
+                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
+                .status(STATUS_ATENDIMENTO.CONCLUIDO)
+                .parecerTecnico("Parecer anterior")
+                .acoesPreventivas("Ação preventiva anterior")
+                .acoesCorretivas("Ação corretiva anterior")
+                .statusMaquina(STATUS_MAQUINA.OPERANDO.name())
+                .build();
+        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
+        when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+
+        AtendimentoResponse resultado = atendimentoService.atualizar(
+                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.PARADA));
+
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.dataFim()).isNull();
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA.name());
+        verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
+        verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
+    }
+
+    @Test
+    void atualizarNaoPermiteReabrirAtendimentoConcluidoComMaquinaOperando() {
+        Atendimento atendimento = Atendimento.builder()
+                .id(3L)
+                .solicitacaoId(SOLICITACAO_ID)
+                .dataInicio(LocalDateTime.now().minusDays(1))
+                .dataFim(LocalDateTime.now())
+                .status(STATUS_ATENDIMENTO.CONCLUIDO)
+                .build();
+        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
+
+        assertThatThrownBy(() -> atendimentoService.atualizar(
+                3L, request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("só pode ser reaberto se a máquina não estiver operando");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+    }
+
+    @Test
+    void criarRejeitaConclusaoSemDataFimQuandoMaquinaEstaOperando() {
+        autorizarProfessor();
+
+        assertThatThrownBy(() -> atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.CONCLUIDO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                .isInstanceOf(InvalidDataException.class)
+                .hasMessageContaining("data de conclusão é obrigatória");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+    }
+
+    private void prepararDependenciasDeCriacao() {
+        autorizarProfessor();
+        when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+    }
+
+    private void autorizarProfessor() {
+        when(identityContract.findById(PROFESSOR_ID)).thenReturn(Optional.of(
+                new UserDto(PROFESSOR_ID, "professor@exemplo.com", "Professor", Role.PROFESSOR, null, null)));
+    }
+
+    private AtendimentoRequest request(
+            STATUS_ATENDIMENTO status,
+            LocalDateTime dataFim,
+            STATUS_MAQUINA statusMaquina) {
+        return new AtendimentoRequest(
+                SOLICITACAO_ID,
+                dataFim,
+                "Responsável",
+                PRIORIDADE.ALTA,
+                CATEGORIA_TECNICA.ELETRICA,
+                status,
+                "Parecer técnico",
+                "Ação preventiva",
+                "Ação corretiva",
+                statusMaquina
+        );
+    }
+
+    private SolicitacaoResponse solicitacaoConcluida() {
+        return new SolicitacaoResponse(
+                SOLICITACAO_ID,
+                "SOL-2026-0012",
+                19L,
+                MAQUINA_ID,
+                CATEGORIA_TECNICA.ELETRICA,
+                "Problema elétrico",
+                PRIORIDADE.ALTA,
+                STATUS_SOLICITACAO.CONCLUIDA,
+                LocalDateTime.now().minusDays(1),
+                "Responsável"
+        );
+    }
+}

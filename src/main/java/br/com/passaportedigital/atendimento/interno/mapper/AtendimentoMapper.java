@@ -47,7 +47,7 @@ public class AtendimentoMapper {
                 .parecerTecnico(request.parecerTecnico().trim())
                 .acoesPreventivas(request.acoesPreventivas().trim())
                 .acoesCorretivas(request.acoesCorretivas().trim())
-                .statusMaquina(request.statusMaquina().trim())
+                .statusMaquina(request.statusMaquina().name())
                 .build();
     }
 
@@ -61,7 +61,7 @@ public class AtendimentoMapper {
         atendimento.setParecerTecnico(request.parecerTecnico().trim());
         atendimento.setAcoesPreventivas(request.acoesPreventivas().trim());
         atendimento.setAcoesCorretivas(request.acoesCorretivas().trim());
-        atendimento.setStatusMaquina(request.statusMaquina().trim());
+        atendimento.setStatusMaquina(request.statusMaquina().name());
     }
 
     public AtendimentoResponse toResponse(Atendimento atendimento) {
