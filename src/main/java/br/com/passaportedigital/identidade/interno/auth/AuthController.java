@@ -22,7 +22,7 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    @Operation(summary = "Cadastra um novo usuario (perfil ALUNO por padrao)")
+    @Operation(summary = "Cadastra um novo usuario com perfil ALUNO")
     public UserDto registro(@Valid @RequestBody RegistroRequest request) {
         return authService.registro(request);
     }

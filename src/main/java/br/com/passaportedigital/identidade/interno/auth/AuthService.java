@@ -57,8 +57,7 @@ public class AuthService {
             throw new ConflictException("E-mail ja esta em uso");
         }
 
-        Long perfilId = request.perfilId() != null ? request.perfilId() : PERFIL_ALUNO_PADRAO;
-        Perfil perfil = perfis.findById(perfilId)
+        Perfil perfil = perfis.findById(PERFIL_ALUNO_PADRAO)
                 .orElseThrow(() -> new NotFoundException("Perfil nao encontrado"));
 
         UserAccount user = new UserAccount(

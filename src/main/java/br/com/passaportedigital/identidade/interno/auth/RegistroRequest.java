@@ -6,6 +6,5 @@ import jakarta.validation.constraints.NotBlank;
 public record RegistroRequest(
         @NotBlank @Email String email,
         @NotBlank String password,
-        @NotBlank String nome,
-        Long perfilId
+        @NotBlank String nome
 ) {}
