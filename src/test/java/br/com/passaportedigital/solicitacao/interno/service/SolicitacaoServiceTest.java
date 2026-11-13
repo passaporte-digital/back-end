@@ -55,6 +55,30 @@ class SolicitacaoServiceTest {
         rejeitarEncaminhamentoDeStatusTerminal(STATUS_SOLICITACAO.CANCELADO);
     }
 
+    @Test
+    void reabrirParaManutencaoRetomaSolicitacaoConcluida() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.save(solicitacao)).thenReturn(solicitacao);
+
+        solicitacaoService.reabrirParaManutencao(1L);
+
+        assertThat(solicitacao.getStatus()).isEqualTo(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        verify(solicitacaoRepository).save(solicitacao);
+    }
+
+    @Test
+    void reabrirParaManutencaoRejeitaSolicitacaoCancelada() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+
+        assertThatThrownBy(() -> solicitacaoService.reabrirParaManutencao(1L))
+                .isInstanceOf(ConflictException.class);
+
+        assertThat(solicitacao.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        verify(solicitacaoRepository, never()).save(solicitacao);
+    }
+
     private void rejeitarEncaminhamentoDeStatusTerminal(STATUS_SOLICITACAO status) {
         Solicitacao solicitacao = solicitacao(status);
         when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));

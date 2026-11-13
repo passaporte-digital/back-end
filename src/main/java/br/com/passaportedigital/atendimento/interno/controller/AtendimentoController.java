@@ -52,7 +52,7 @@ public class AtendimentoController {
 
     @PostMapping
     @PreAuthorize("hasRole('PROFESSOR')")
-    @Operation(summary = "Criar atendimento", description = "Registra o atendimento. O professor responsável é identificado pelo JWT autenticado.")
+    @Operation(summary = "Criar atendimento", description = "Registra o atendimento. Se a máquina permanecer em manutenção ou parada, o atendimento continua em andamento e a solicitação permanece em manutenção.")
     @ApiResponse(responseCode = "201", description = "Atendimento criado")
     @ApiResponse(responseCode = "400", description = "Dados inválidos")
     public ResponseEntity<AtendimentoResponse> criar(
@@ -86,7 +86,7 @@ public class AtendimentoController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('PROFESSOR')")
-    @Operation(summary = "Atualizar atendimento", description = "Atualiza os dados editáveis. A solicitação vinculada, a data de início e o professor que registrou são preservados.")
+    @Operation(summary = "Atualizar atendimento", description = "Atualiza os dados editáveis. A solicitação vinculada, a data de início e o professor que registrou são preservados. O atendimento só é concluído quando a máquina fica operando.")
     @ApiResponse(responseCode = "200", description = "Atendimento atualizado")
     @ApiResponse(responseCode = "404", description = "Atendimento não encontrado")
     public ResponseEntity<AtendimentoResponse> atualizar(
