@@ -52,7 +52,7 @@ public class SolicitacoesController {
 
         var solicitacao = solicitacaoService.encaminharSolicitacao(id, prioridade);
 
-        return SolicitacaoResponse.from(solicitacao);
+        return solicitacaoService.toResponse(solicitacao);
     }
 
     @GetMapping
@@ -60,7 +60,7 @@ public class SolicitacoesController {
     public List<SolicitacaoResponse> listarTodas() {
         return solicitacaoService.listarTodas()
                 .stream()
-                .map(SolicitacaoResponse::from)
+                .map(solicitacaoService::toResponse)
                 .toList();
     }
 
@@ -73,7 +73,7 @@ public class SolicitacoesController {
 
         return solicitacaoService.listarPorSolicitante(solicitanteId)
                 .stream()
-                .map(SolicitacaoResponse::from)
+                .map(solicitacaoService::toResponse)
                 .toList();
     }
 }
