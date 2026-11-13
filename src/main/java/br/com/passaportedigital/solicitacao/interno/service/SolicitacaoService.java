@@ -77,6 +77,11 @@ public class SolicitacaoService implements SolicitacaoContract {
         Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA
+                || solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
+            throw new ConflictException("Solicitação concluída ou cancelada não pode ser encaminhada");
+        }
+
         solicitacao.setPrioridade(prioridade);
         solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
 
