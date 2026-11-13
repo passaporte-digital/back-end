@@ -25,7 +25,7 @@ Principais riscos identificados: **escalonamento de privilégios via `perfilId` 
 | SA-007 | Média | A09:2021 – Security Logging and Monitoring Failures / A05 | `src/main/java/br/com/passaportedigital/shared/web/GlobalHandlerException.java:19-55` | Confirmado | Sem handler customizado para exceções de segurança Spring (`AccessDeniedException`, `AuthenticationException`) - comportamento padrão pode vazar detalhes |
 | SA-008 | Média | A04:2021 – Insecure Design | `src/main/java/br/com/passaportedigital/identidade/interno/auth/AuthService.java:53-73` | Confirmado | Política de senha não visível; não há proteção contra brute-force/rate-limit no código analisado |
 | SA-009 | Baixa/Média | A01:2021 – Broken Access Control | `src/main/java/br/com/passaportedigital/identidade/interno/usuario/UserController.java:25-31` | Confirmado | `/users/me` confia no `sub` do JWT; sem verificação extra além de existência (aceitável se token validado) |
-| SA-010 | Info/Média | A05:2021 – Security Misconfiguration | `src/main/java/br/com/passaportedigital/src/main/resources/application.properties:4-23` | Confirmado | Segredos via env (bom), mas `spring.sql.init.mode=always` + `data.sql` com seed; `ddl-auto=none`. `app.jwt.secret` obrigatório via env (bom com validação) |
+| SA-010 | Info/Média | A05:2021 – Security Misconfiguration | `src/main/resources/application.properties` | Atualizado | Segredos via env; scripts SQL de inicialização removidos; `ddl-auto=none`; `app.jwt.secret` obrigatório via env |
 | SA-011 | Info | A06:2021 – Vulnerable and Outdated Components | `pom.xml:9,53,39-60` | A verificar | Spring Boot 4.1.1 e `springdoc-openapi-starter-webmvc-ui:3.1.0` - verificar CVEs compatibilidade/atualizações |
 
 ## 3) Detalhamento dos achados
@@ -187,11 +187,11 @@ http.headers(headers -> headers
 **Descrição:**
 - Segredos via variáveis de ambiente (`DB_PASSWORD`, `JWT_SECRET`) - bom
 - URL/usuário com valores default (pode vazar contexto) mas senha só vem de env
-- `spring.sql.init.mode=always` executa `data.sql` toda inicialização
+- Scripts SQL de inicialização foram removidos; a aplicação não popula tabelas no startup
 - `spring.jpa.hibernate.ddl-auto=none`
 - Limites de multipart definidos
 
-**Impacto real:** `data.sql` sempre executado - aceitável para seed, mas deve ser controlado por perfil. Defaults no properties não devem ser usados em produção.
+**Impacto real:** sem inicialização SQL automática; o schema e os dados existentes são responsabilidade do banco configurado.
 
 ### SA-011 – Dependências (Info) - A verificar
 **Arquivo:linha:** `pom.xml:9,53,39-60`
