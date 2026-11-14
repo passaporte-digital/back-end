@@ -146,7 +146,9 @@ public class AtendimentoService implements AtendimentoContract {
         var solicitacao = solicitacaoContract.findById(atendimento.getSolicitacaoId())
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
-        maquinaContract.atualizarStatus(solicitacao.maquinaId(), atendimento.getStatusMaquina());
+        maquinaContract.atualizarStatus(
+                solicitacao.maquinaId(), STATUS_MAQUINA.valueOf(atendimento.getStatusMaquina()));
+
 
         if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
             solicitacaoContract.concluir(atendimento.getSolicitacaoId());

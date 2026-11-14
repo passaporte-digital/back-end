@@ -5,3 +5,4 @@ public enum STATUS_MAQUINA {
     OPERANDO,
     PARADA
 }
+

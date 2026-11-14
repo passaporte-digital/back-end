@@ -30,7 +30,7 @@ public record MaquinaResponse(
 
         @Schema(
                 description = "Status atual da máquina",
-                example = "ATIVA"
+                example = "OPERANDO"
         )
         br.com.passaportedigital.maquina.publico.STATUS_MAQUINA status,
 

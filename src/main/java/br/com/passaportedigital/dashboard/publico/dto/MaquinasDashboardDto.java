@@ -8,5 +8,8 @@ public record MaquinasDashboardDto(
         long emManutencao,
 
         @Schema(description = "Quantidade de máquinas operando", example = "12")
-        long operando
+        long operando,
+
+        @Schema(description = "Quantidade de máquinas paradas", example = "1")
+        long paradas
 ) {}

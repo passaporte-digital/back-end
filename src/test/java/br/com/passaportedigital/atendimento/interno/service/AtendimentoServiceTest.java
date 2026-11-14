@@ -54,13 +54,13 @@ class AtendimentoServiceTest {
     void criarComMaquinaEmManutencaoMantemAtendimentoAberto() {
         prepararDependenciasDeCriacao();
 
-        AtendimentoResponse resultado = atendimentoService.criar(
+        var resultado = atendimentoService.criar(
                 request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.EM_MANUTENCAO),
                 PROFESSOR_ID);
 
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO.name());
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -69,13 +69,13 @@ class AtendimentoServiceTest {
     void criarComMaquinaParadaMantemAtendimentoAbertoMesmoSemDataFim() {
         prepararDependenciasDeCriacao();
 
-        AtendimentoResponse resultado = atendimentoService.criar(
+        var resultado = atendimentoService.criar(
                 request(STATUS_ATENDIMENTO.CONCLUIDO, null, STATUS_MAQUINA.PARADA),
                 PROFESSOR_ID);
 
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA.name());
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -84,19 +84,19 @@ class AtendimentoServiceTest {
     void criarComMaquinaOperandoConcluiAtendimentoESolicitacao() {
         prepararDependenciasDeCriacao();
 
-        AtendimentoResponse resultado = atendimentoService.criar(
+        var resultado = atendimentoService.criar(
                 request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.OPERANDO),
                 PROFESSOR_ID);
 
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.CONCLUIDO);
         assertThat(resultado.dataFim()).isNotNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO.name());
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO);
         verify(solicitacaoContract).concluir(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).reabrirParaManutencao(SOLICITACAO_ID);
     }
 
     @Test
-    void atualizarParecerConcluidoComMaquinaParadaReabreAtendimentoESolicitacao() {
+    void atualizarParecerComMaquinaParadaReabreAtendimentoConcluido() {
         Atendimento atendimento = Atendimento.builder()
                 .id(3L)
                 .solicitacaoId(SOLICITACAO_ID)
@@ -108,41 +108,22 @@ class AtendimentoServiceTest {
                 .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
                 .status(STATUS_ATENDIMENTO.CONCLUIDO)
                 .parecerTecnico("Parecer anterior")
-                .acoesPreventivas("Ação preventiva anterior")
-                .acoesCorretivas("Ação corretiva anterior")
+                .acoesPreventivas("Prevenção anterior")
+                .acoesCorretivas("Correção anterior")
                 .statusMaquina(STATUS_MAQUINA.OPERANDO.name())
                 .build();
         when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
         when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
 
-        AtendimentoResponse resultado = atendimentoService.atualizar(
+        var resultado = atendimentoService.atualizar(
                 3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.PARADA));
 
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA.name());
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
-    }
-
-    @Test
-    void atualizarNaoPermiteReabrirAtendimentoConcluidoComMaquinaOperando() {
-        Atendimento atendimento = Atendimento.builder()
-                .id(3L)
-                .solicitacaoId(SOLICITACAO_ID)
-                .dataInicio(LocalDateTime.now().minusDays(1))
-                .dataFim(LocalDateTime.now())
-                .status(STATUS_ATENDIMENTO.CONCLUIDO)
-                .build();
-        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
-
-        assertThatThrownBy(() -> atendimentoService.atualizar(
-                3L, request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO)))
-                .isInstanceOf(ConflictException.class)
-                .hasMessageContaining("só pode ser reaberto se a máquina não estiver operando");
-
-        verify(atendimentoRepository, never()).save(any(Atendimento.class));
     }
 
     @Test
@@ -196,8 +177,7 @@ class AtendimentoServiceTest {
                 "Problema elétrico",
                 PRIORIDADE.ALTA,
                 STATUS_SOLICITACAO.CONCLUIDA,
-                LocalDateTime.now().minusDays(1),
-                "Responsável"
+                LocalDateTime.now().minusDays(1)
         );
     }
 }

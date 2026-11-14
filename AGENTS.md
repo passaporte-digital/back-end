@@ -117,7 +117,7 @@ Campos documentados: `id`, `nome`, `email`, `senha_hash`, `perfil_id`, `matricul
 Campos documentados: `id`, `codigo`, `nome`, `descricao`, `status` e `url_foto`.
 
 - `codigo` deve ser único.
-- Status de máquina documentados: `ATIVA`, `EM_MANUTENCAO`, `PARADA`.
+- Status de máquina usados pela API: `OPERANDO`, `EM_MANUTENCAO`, `PARADA`. O front-end pode apresentar `OPERANDO` como “Ativa” ou “Operacional”.
 - A situação atual da máquina deve permanecer registrada na entidade/tabela de máquinas.
 - A URL da imagem pode ser armazenada no banco; o arquivo pode ficar em armazenamento apropriado.
 
