@@ -177,7 +177,8 @@ class AtendimentoServiceTest {
                 "Problema elétrico",
                 PRIORIDADE.ALTA,
                 STATUS_SOLICITACAO.CONCLUIDA,
-                LocalDateTime.now().minusDays(1)
+                LocalDateTime.now().minusDays(1),
+                "Marcos"
         );
     }
 }

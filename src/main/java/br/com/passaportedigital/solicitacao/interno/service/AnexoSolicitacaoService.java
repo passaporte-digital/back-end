@@ -1,5 +1,6 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
+import br.com.passaportedigital.shared.exception.ArmazenamentoException;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
@@ -11,7 +12,11 @@ import br.com.passaportedigital.solicitacao.interno.repository.AnexoSolicitacaoR
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.response.AnexoResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -31,8 +36,10 @@ public class AnexoSolicitacaoService {
     private final SolicitacaoRepository solicitacaoRepository;
     private final ArmazenamentoImagemService armazenamento;
 
+    @Transactional
     public AnexoResponse anexar(Long solicitacaoId, Long usuarioId, MultipartFile arquivo) {
-        Solicitacao solicitacao = buscarSolicitacao(solicitacaoId);
+        Solicitacao solicitacao = solicitacaoRepository.findByIdForUpdate(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
         if (!solicitacao.getSolicitanteId().equals(usuarioId)) {
             throw new ForbiddenException("Você só pode anexar arquivos às suas próprias solicitações.");
@@ -44,11 +51,19 @@ public class AnexoSolicitacaoService {
 
         ArquivoArmazenado salvo = armazenamento.salvar(arquivo, "solicitacoes");
 
-        AnexoSolicitacao anexo = anexoRepository.save(AnexoSolicitacao.builder()
-                .solicitacaoId(solicitacaoId)
-                .urlArquivo(salvo.url())
-                .tamanhoBytes(salvo.tamanhoBytes())
-                .build());
+        AnexoSolicitacao anexo;
+        try {
+            anexo = anexoRepository.saveAndFlush(AnexoSolicitacao.builder()
+                    .solicitacaoId(solicitacaoId)
+                    .urlArquivo(salvo.url())
+                    .tamanhoBytes(salvo.tamanhoBytes())
+                    .build());
+        } catch (RuntimeException falhaAoPersistir) {
+            removerUploadSemRegistro(solicitacaoId, salvo);
+            throw falhaAoPersistir;
+        }
+
+        registrarLimpezaSeTransacaoReverter(solicitacaoId, salvo);
 
         return AnexoResponse.from(anexo);
     }
@@ -68,5 +83,28 @@ public class AnexoSolicitacaoService {
     private Solicitacao buscarSolicitacao(Long solicitacaoId) {
         return solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
+    private void registrarLimpezaSeTransacaoReverter(Long solicitacaoId, ArquivoArmazenado arquivo) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                    removerUploadSemRegistro(solicitacaoId, arquivo);
+                }
+            }
+        });
+    }
+
+    private void removerUploadSemRegistro(Long solicitacaoId, ArquivoArmazenado arquivo) {
+        try {
+            armazenamento.remover(arquivo.publicId());
+        } catch (RuntimeException falhaAoRemover) {
+            throw new ArmazenamentoException("Erro ao remover Anexo de iamgem:" + solicitacaoId);
+        }
     }
 }
