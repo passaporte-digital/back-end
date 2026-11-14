@@ -98,6 +98,21 @@ public class SolicitacaoService implements SolicitacaoContract {
         solicitacaoRepository.save(solicitacao);
     }
 
+    @Transactional
+    @Override
+    public void reabrirParaManutencao(Long solicitacaoId) {
+        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
+            throw new ConflictException("Solicitação cancelada não pode ser reaberta");
+        }
+
+        if (solicitacao.getStatus() != STATUS_SOLICITACAO.EM_MANUTENCAO) {
+            solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
+            solicitacaoRepository.save(solicitacao);
+        }
+    }
+
     public Solicitacao buscarPorId(Long solicitacaoId) {
         return solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));

@@ -12,6 +12,8 @@ import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.identidade.publico.Role;
 import br.com.passaportedigital.identidade.publico.UserDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
@@ -42,18 +44,12 @@ public class AtendimentoService implements AtendimentoContract {
         validarProfessor(professorAutenticadoId);
 
         LocalDateTime dataInicio = LocalDateTime.now();
-        validarDataFim(request.dataFim(), dataInicio);
+        Atendimento atendimento = atendimentoMapper.toEntity(request, professorAutenticadoId, dataInicio);
+        aplicarRegraDeConclusao(atendimento);
+        validarConsistenciaConclusao(atendimento);
 
-        Atendimento atendimento = atendimentoRepository.save(
-                atendimentoMapper.toEntity(request, professorAutenticadoId, dataInicio));
-
-        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
-            var solicitacao = solicitacaoContract.findById(atendimento.getSolicitacaoId())
-                    .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
-
-            maquinaContract.atualizarStatus(solicitacao.maquinaId(), atendimento.getStatusMaquina());
-            solicitacaoContract.concluir(atendimento.getSolicitacaoId());
-        }
+        atendimento = atendimentoRepository.save(atendimento);
+        sincronizarSolicitacaoEMaquina(atendimento);
 
         return atendimentoMapper.toResponse(atendimento);
     }
@@ -79,26 +75,20 @@ public class AtendimentoService implements AtendimentoContract {
             );
         }
 
-        validarDataFim(request.dataFim(), atendimento.getDataInicio());
-
+        STATUS_ATENDIMENTO statusAnterior = atendimento.getStatus();
         atendimentoMapper.updateEntity(request, atendimento);
+        aplicarRegraDeConclusao(atendimento);
+
+        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(statusAnterior)
+                && STATUS_ATENDIMENTO.EM_ANDAMENTO.equals(atendimento.getStatus())
+                && STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+            throw new ConflictException("Atendimento concluído só pode ser reaberto se a máquina não estiver operando");
+        }
+
+        validarConsistenciaConclusao(atendimento);
 
         Atendimento atendimentoSalvo = atendimentoRepository.save(atendimento);
-
-        if(STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimentoSalvo.getStatus())){
-            var solicitacao = solicitacaoContract.findById(
-                    atendimentoSalvo.getSolicitacaoId()
-            ).orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
-
-            maquinaContract.atualizarStatus(
-                    solicitacao.maquinaId(),
-                    atendimentoSalvo.getStatusMaquina()
-            );
-
-            solicitacaoContract.concluir(
-                    atendimentoSalvo.getSolicitacaoId()
-            );
-        }
+        sincronizarSolicitacaoEMaquina(atendimentoSalvo);
 
         return  atendimentoMapper.toResponse(atendimentoSalvo);
     }
@@ -125,8 +115,39 @@ public class AtendimentoService implements AtendimentoContract {
         }
     }
 
-    private void validarDataFim(LocalDateTime dataFim, LocalDateTime dataInicio) {
-        if (dataFim != null && dataFim.isBefore(dataInicio)) {
+    private void aplicarRegraDeConclusao(Atendimento atendimento) {
+        if (!STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+            atendimento.setStatus(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+            atendimento.setDataFim(null);
+        }
+    }
+
+    private void sincronizarSolicitacaoEMaquina(Atendimento atendimento) {
+        var solicitacao = solicitacaoContract.findById(atendimento.getSolicitacaoId())
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+
+        maquinaContract.atualizarStatus(
+                solicitacao.maquinaId(), STATUS_MAQUINA.valueOf(atendimento.getStatusMaquina()));
+
+        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
+            solicitacaoContract.concluir(atendimento.getSolicitacaoId());
+        } else if (!STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+            solicitacaoContract.reabrirParaManutencao(atendimento.getSolicitacaoId());
+        }
+    }
+
+    private void validarConsistenciaConclusao(Atendimento atendimento) {
+        LocalDateTime dataFim = atendimento.getDataFim();
+
+        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus()) && dataFim == null) {
+            throw new InvalidDataException("A data de conclusão é obrigatória para um atendimento concluído");
+        }
+
+        if (STATUS_ATENDIMENTO.EM_ANDAMENTO.equals(atendimento.getStatus()) && dataFim != null) {
+            throw new InvalidDataException("A data de conclusão deve ficar vazia enquanto o atendimento estiver em andamento");
+        }
+
+        if (dataFim != null && dataFim.isBefore(atendimento.getDataInicio())) {
             throw new InvalidDataException("A data de conclusão não pode ser anterior à data de início");
         }
     }

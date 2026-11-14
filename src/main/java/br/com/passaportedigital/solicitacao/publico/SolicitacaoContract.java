@@ -50,4 +50,6 @@ public interface SolicitacaoContract {
      * Conclui uma solicitação pelo ID.
      */
     void concluir(Long solicitacaoId);
+
+    void reabrirParaManutencao(Long solicitacaoId);
 }

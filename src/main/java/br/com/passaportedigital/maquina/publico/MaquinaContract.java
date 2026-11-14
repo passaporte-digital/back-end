@@ -20,6 +20,11 @@ public interface MaquinaContract {
     long countOperando();
 
     /**
+     * Quantidade de máquinas paradas.
+     */
+    long countParadas();
+
+    /**
      * Busca dados públicos da máquina por ID.
      */
     Optional<MaquinaResponse> findPublicById(Long id);
@@ -32,5 +37,5 @@ public interface MaquinaContract {
     /**
      * Atualiza o status da máquina pelo ID.
      */
-    void atualizarStatus(Long id, String status);
+    void atualizarStatus(Long id, STATUS_MAQUINA status);
 }

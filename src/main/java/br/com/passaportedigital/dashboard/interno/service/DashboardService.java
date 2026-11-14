@@ -34,7 +34,8 @@ public class DashboardService {
 
         MaquinasDashboardDto maquinas = new MaquinasDashboardDto(
                 maquinaContract.countEmManutencao(),
-                maquinaContract.countOperando()
+                maquinaContract.countOperando(),
+                maquinaContract.countParadas()
         );
 
         List<SolicitacaoMensalDto> solicitacoesMensais = solicitacaoContract.contarPorMes();

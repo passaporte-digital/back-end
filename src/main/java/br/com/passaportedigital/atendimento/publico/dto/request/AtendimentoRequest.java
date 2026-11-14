@@ -1,6 +1,7 @@
 package br.com.passaportedigital.atendimento.publico.dto.request;
 
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -54,7 +55,6 @@ public record AtendimentoRequest(
         String acoesCorretivas,
 
         @Schema(description = "Situação da máquina após a avaliação", example = "OPERANDO", requiredMode = Schema.RequiredMode.REQUIRED)
-        @NotBlank(message = "O status da máquina é obrigatório")
-        @Size(max = 30, message = "O status da máquina deve ter no máximo 30 caracteres")
-        String statusMaquina
+        @NotNull(message = "O status da máquina é obrigatório")
+        STATUS_MAQUINA statusMaquina
 ) {}

@@ -148,6 +148,12 @@ public class MaquinaService implements MaquinaContract {
 
 
     @Override
+    public long countParadas() {
+        return maquinaRepository.countByStatus(STATUS_MAQUINA.PARADA);
+    }
+
+
+    @Override
     public Optional<MaquinaResponse> findPublicById(Long id) {
         return maquinaRepository.findById(id).map(maquinaMapper::toResponse);
     }
@@ -160,16 +166,15 @@ public class MaquinaService implements MaquinaContract {
 
 
     @Override
-    public void atualizarStatus(Long id, String status) {
+    public void atualizarStatus(Long id, STATUS_MAQUINA status) {
+        if (status == null) {
+            throw new InvalidDataException("Status da máquina é obrigatório");
+        }
+
         Maquina maquina = maquinaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
-
-        try {
-            maquina.setStatus(STATUS_MAQUINA.valueOf(status.trim().toUpperCase()));
-        } catch (IllegalArgumentException ex) {
-            throw new InvalidDataException("Status da máquina inválido: " + status);
-        }
+        maquina.setStatus(status);
         maquinaRepository.save(maquina);
     }
 }
