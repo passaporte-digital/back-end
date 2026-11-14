@@ -18,7 +18,6 @@ import java.util.Map;
  * O tipo do arquivo é conferido pelos primeiros bytes (assinatura), e não pelo nome
  * ou pelo Content-Type, que o cliente pode falsificar.
  */
-@Slf4j
 @Service
 public class ArmazenamentoImagemService {
 
@@ -60,8 +59,29 @@ public class ArmazenamentoImagemService {
                     arquivo.getSize());
 
         } catch (IOException | RuntimeException e) {
-            log.error("Falha ao enviar imagem para o Cloudinary", e);
             throw new ArmazenamentoException("Não foi possível enviar a imagem agora. Tente novamente.");
+        }
+    }
+
+    /** Remove uma imagem previamente enviada ao Cloudinary. */
+    public void remover(String publicId) {
+        if (publicId == null || publicId.isBlank()) {
+            throw new InvalidDataException("O identificador do arquivo é obrigatório para removê-lo.");
+        }
+
+        try {
+            Map<?, ?> resultado = cloudinary.uploader().destroy(publicId, ObjectUtils.asMap(
+                    "resource_type", "image"));
+
+            Object estado = resultado.get("result");
+            if (!"ok".equals(estado) && !"not found".equals(estado)) {
+                throw new ArmazenamentoException("O Cloudinary não confirmou a remoção da imagem.");
+            }
+        } catch (IOException | RuntimeException e) {
+            if (e instanceof ArmazenamentoException armazenamentoException) {
+                throw armazenamentoException;
+            }
+            throw new ArmazenamentoException("Não foi possível remover a imagem do armazenamento.");
         }
     }
 
@@ -69,7 +89,6 @@ public class ArmazenamentoImagemService {
         try {
             return arquivo.getBytes();
         } catch (IOException e) {
-            log.error("Falha ao ler o arquivo recebido", e);
             throw new ArmazenamentoException("Não foi possível ler o arquivo enviado.");
         }
     }
