@@ -12,12 +12,10 @@ public record EncaminharSolicitacaoRequest(
         @Positive(message = "O ID da solicitação deve ser positivo")
         Long solicitacaoId,
 
-        @NotBlank(message = "A propriedade é obrigatória")
-        @Size(max = 20, message = "A prioridade deve ter no máximo 20 caracteres")
+        @NotNull(message = "A prioridade é obrigatória")
         PRIORIDADE prioridade,
 
-        @NotBlank(message = "A categoria técnica é obrigatória")
-        @Size(max = 50, message = "A categoria deve ter no máximo 50 caracteres")
+        @NotNull(message = "A categoria técnica é obrigatória")
         CATEGORIA_TECNICA categoriaTecnica,
 
         @NotBlank(message = "O nome do técnico é obrigatório")

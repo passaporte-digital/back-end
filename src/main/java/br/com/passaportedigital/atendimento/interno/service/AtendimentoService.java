@@ -6,6 +6,7 @@ import br.com.passaportedigital.atendimento.interno.repository.AtendimentoReposi
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
+import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
@@ -52,6 +53,25 @@ public class AtendimentoService implements AtendimentoContract {
         sincronizarSolicitacaoEMaquina(atendimento);
 
         return atendimentoMapper.toResponse(atendimento);
+    }
+
+    @Transactional
+    public AtendimentoResponse encaminhar(EncaminharSolicitacaoRequest request, Long professorId) {
+        validarProfessor(professorId);
+        solicitacaoContract.findById(request.solicitacaoId())
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+
+        Atendimento atendimento = atendimentoRepository
+                .findFirstBySolicitacaoIdOrderByDataInicioDesc(request.solicitacaoId())
+                .map(existente -> {
+                    atendimentoMapper.atualizarEncaminhamento(request, existente);
+                    return existente;
+                })
+                .orElseGet(() -> atendimentoMapper.encaminhar(request, professorId, LocalDateTime.now()));
+
+        Atendimento salvo = atendimentoRepository.save(atendimento);
+        solicitacaoContract.encaminhar(request.solicitacaoId(), request.prioridade());
+        return atendimentoMapper.toResponse(salvo);
     }
 
     public List<AtendimentoResponse> listarTodos() {
@@ -128,6 +148,7 @@ public class AtendimentoService implements AtendimentoContract {
 
         maquinaContract.atualizarStatus(
                 solicitacao.maquinaId(), STATUS_MAQUINA.valueOf(atendimento.getStatusMaquina()));
+
 
         if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
             solicitacaoContract.concluir(atendimento.getSolicitacaoId());

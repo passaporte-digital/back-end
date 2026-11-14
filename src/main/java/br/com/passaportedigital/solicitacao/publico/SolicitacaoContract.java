@@ -5,6 +5,7 @@ import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse
 
 import java.util.List;
 import java.util.Optional;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 
 /**
  * Contrato público do módulo de Solicitação para consumo por outros módulos (como o Dashboard).
@@ -52,4 +53,7 @@ public interface SolicitacaoContract {
     void concluir(Long solicitacaoId);
 
     void reabrirParaManutencao(Long solicitacaoId);
+
+    void encaminhar(Long solicitacaoId, PRIORIDADE prioridade);
+  
 }

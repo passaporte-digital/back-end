@@ -49,7 +49,7 @@ class AuthServiceTest {
 
     @Test
     void registroCadastraUsuarioComSenhaHashadaEPerfilAlunoPadrao() {
-        RegistroRequest request = new RegistroRequest("Aluno.Teste@exemplo.com", "123456", "Aluno Teste", null);
+        RegistroRequest request = new RegistroRequest("Aluno.Teste@exemplo.com", "123456", "Aluno Teste");
 
         when(users.existsByEmail("aluno.teste@exemplo.com")).thenReturn(false);
         when(perfis.findById(Role.ALUNO.getId())).thenReturn(Optional.of(perfilAluno));
@@ -80,7 +80,7 @@ class AuthServiceTest {
 
     @Test
     void registroRejeitaEmailDuplicado() {
-        RegistroRequest request = new RegistroRequest("a@ex.com", "senha", "Nome", null);
+        RegistroRequest request = new RegistroRequest("a@ex.com", "senha", "Nome");
         when(users.existsByEmail("a@ex.com")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.registro(request))
@@ -91,10 +91,10 @@ class AuthServiceTest {
     }
 
     @Test
-    void registroRejeitaPerfilInexistente() {
-        RegistroRequest request = new RegistroRequest("a@ex.com", "senha", "Nome", 99L);
+    void registroRejeitaPerfilAlunoInexistente() {
+        RegistroRequest request = new RegistroRequest("a@ex.com", "senha", "Nome");
         when(users.existsByEmail("a@ex.com")).thenReturn(false);
-        when(perfis.findById(99L)).thenReturn(Optional.empty());
+        when(perfis.findById(Role.ALUNO.getId())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.registro(request))
                 .isInstanceOf(NotFoundException.class);

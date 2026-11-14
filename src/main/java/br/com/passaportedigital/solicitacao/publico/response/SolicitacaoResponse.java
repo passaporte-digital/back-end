@@ -16,10 +16,17 @@ public record SolicitacaoResponse(
         String descricao,
         PRIORIDADE prioridade,
         STATUS_SOLICITACAO status,
-        LocalDateTime criadoEm
+        LocalDateTime criadoEm,
+        String nomeResponsavel
 ) {
 
+    /** Conversão usada quando ainda não é necessário consultar um atendimento. */
     public static SolicitacaoResponse from(Solicitacao solicitacao) {
+        return from(solicitacao, null);
+    }
+
+    /** Conversão usada nas listagens que também exibem o responsável pelo atendimento. */
+    public static SolicitacaoResponse from(Solicitacao solicitacao, String nomeResponsavel) {
         return new SolicitacaoResponse(
                 solicitacao.getId(),
                 solicitacao.getNumero(),
@@ -29,7 +36,8 @@ public record SolicitacaoResponse(
                 solicitacao.getDescricao(),
                 solicitacao.getPrioridade(),
                 solicitacao.getStatus(),
-                solicitacao.getCriadoEm()
+                solicitacao.getCriadoEm(),
+                nomeResponsavel
         );
     }
 }

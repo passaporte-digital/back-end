@@ -16,6 +16,7 @@ Este repositório contém a aplicação Java responsável pela camada de serviç
 
 Disponibilizar os recursos necessários para registrar usuários, máquinas, solicitações e informações de atendimento. A API deve apoiar o fluxo que começa com a identificação de um problema e termina com a conclusão da solicitação e o registro de seu histórico.
 
+
 ## Domínios do sistema
 
 A estrutura do código está organizada por áreas funcionais:
@@ -66,6 +67,12 @@ O projeto utiliza **PostgreSQL** como banco de dados relacional. A documentaçã
 O acesso ao banco é realizado pelo back-end utilizando Spring Data JPA/Hibernate e o driver JDBC do PostgreSQL. O front-end não deve se conectar diretamente ao banco: toda leitura e gravação de dados deve ocorrer por meio da API.
 
 A configuração de persistência deve respeitar o esquema e as tabelas definidos pela equipe. Antes de alterar `spring.jpa.hibernate.ddl-auto`, confirme a estratégia adotada no ambiente compartilhado para evitar modificações indesejadas na estrutura do banco.
+
+### Docker Compose
+
+O Compose inicia o PostgreSQL 18 local, o back-end e o front-end. O Next.js encaminha `/api/backend/...` para o back-end pela rede interna do Compose. Na primeira inicialização de um volume vazio, um serviço de importação copia schema e dados do Neon para o banco local. A importação é somente leitura no Neon e não se repete quando o volume local já contém a tabela `perfil`. O back-end usa apenas o PostgreSQL local; o Hibernate fica com `ddl-auto=none`.
+
+Configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` com os dados do Neon, e `LOCAL_DB_USERNAME` e `LOCAL_DB_PASSWORD` para o PostgreSQL local em `.env`. Em seguida, execute `docker compose up --build` e acesse `http://localhost:3000` (ou a porta definida por `HTTP_PORT`). O volume `postgres-data-v18` preserva os dados locais entre reinicializações. O banco e o back-end não publicam portas no host.
 
 ## Configuração segura do banco
 
@@ -192,16 +199,7 @@ A porta padrão do Spring Boot é `8080`, a menos que outra porta seja definida 
 
 ## Endpoints
 
-No código-fonte analisado, o controller de usuários está mapeado em `/api/usuarios` e contém as seguintes operações:
-
-| Método | Endpoint | Operação |
-|---|---|---|
-| `POST` | `/api/usuarios` | Cadastra um usuário. |
-| `GET` | `/api/usuarios` | Lista os usuários. |
-| `GET` | `/api/usuarios/{id}` | Consulta um usuário pelo ID. |
-| `PUT` | `/api/usuarios/{id}` | Atualiza um usuário. |
-
-Os demais módulos e endpoints devem ser conferidos na branch atual antes de ampliar esta tabela. O front-end também possui chamadas para autenticação (`/auth/login`), usuário atual (`/users/me`), máquinas (`/maquinas`) e solicitações (`/solicitacoes`); confirme que esses contratos estão implementados e alinhados entre os dois repositórios.
+Consulte os endpoints disponíveis na especificação OpenAPI em `/v3/api-docs` ou na interface Swagger em `/swagger-ui/index.html`. As operações implementadas variam por módulo; a API ainda não oferece CRUD completo para todas as entidades.
 
 ## Documentação da API
 
@@ -226,7 +224,7 @@ Os dois repositórios precisam manter alinhados:
 
 ## Segurança — importante antes de publicar
 
-A cópia do back-end analisada continha credenciais de acesso ao banco de dados em texto puro no arquivo `application.properties`. **Antes de publicar ou continuar usando credenciais que tenham sido versionadas, altere/rotacione a senha no provedor PostgreSQL, substitua os valores fixos por variáveis de ambiente e verifique o histórico do Git.** Apagar a senha apenas em um commit novo não remove o segredo dos commits anteriores. Se uma credencial real já foi enviada a um repositório remoto, ela deve ser considerada exposta.
+Configure as credenciais de banco e serviços somente no arquivo local `.env`, que não deve ser versionado. Se credenciais reais já foram enviadas ao repositório remoto, rotacione-as no provedor e revise o histórico do Git.
 
 Nunca inclua neste README senhas, tokens JWT, chaves privadas ou strings de conexão com credenciais.
 
