@@ -1,7 +1,7 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
@@ -13,9 +13,9 @@ import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.Year;
@@ -29,7 +29,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     private final SolicitacaoRepository solicitacaoRepository;
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
-    private final AtendimentoRepository atendimentoRepository;
+    private final AtendimentoContract atendimentoContract;
 
     @Transactional
     public Solicitacao registrar(
@@ -143,9 +143,8 @@ public class SolicitacaoService implements SolicitacaoContract {
      * mais recente vinculado a ela, quando existir.
      */
     public SolicitacaoResponse toResponse(Solicitacao solicitacao) {
-        String nomeResponsavel = atendimentoRepository
-                .findFirstBySolicitacaoIdOrderByDataInicioDesc(solicitacao.getId())
-                .map(atendimento -> atendimento.getNomeResponsavel())
+        String nomeResponsavel = atendimentoContract
+                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
                 .orElse(null);
 
         return SolicitacaoResponse.from(solicitacao, nomeResponsavel);
