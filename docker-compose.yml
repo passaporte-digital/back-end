@@ -4,9 +4,9 @@ services:
     container_name: passaporte-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-passaporte_digital}
-      POSTGRES_USER: ${LOCAL_DB_USERNAME:-passaporte}
-      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Defina LOCAL_DB_PASSWORD no arquivo .env}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${LOCAL_DB_USERNAME}
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD}
     volumes:
       - postgres-data-v18:/var/lib/postgresql
     healthcheck:
@@ -24,12 +24,12 @@ services:
     container_name: passaporte-importar-banco
     restart: "no"
     environment:
-      REMOTE_DATABASE_URL: ${DB_URL:?Defina DB_URL do Neon no arquivo .env}
-      REMOTE_DATABASE_USERNAME: ${DB_USERNAME:?Defina DB_USERNAME do Neon no arquivo .env}
-      REMOTE_DATABASE_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD do Neon no arquivo .env}
-      POSTGRES_DB: ${POSTGRES_DB:-passaporte_digital}
-      LOCAL_DB_USERNAME: ${LOCAL_DB_USERNAME:-passaporte}
-      LOCAL_DB_PASSWORD: ${LOCAL_DB_PASSWORD:?Defina LOCAL_DB_PASSWORD no arquivo .env}
+      REMOTE_DATABASE_URL: ${DB_URL}
+      REMOTE_DATABASE_USERNAME: ${DB_USERNAME}
+      REMOTE_DATABASE_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      LOCAL_DB_USERNAME: ${LOCAL_DB_USERNAME}
+      LOCAL_DB_PASSWORD: ${LOCAL_DB_PASSWORD}
     depends_on:
       db:
         condition: service_healthy

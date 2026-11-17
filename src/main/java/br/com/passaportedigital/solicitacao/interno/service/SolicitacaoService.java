@@ -1,6 +1,5 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
@@ -29,7 +28,6 @@ public class SolicitacaoService implements SolicitacaoContract {
     private final SolicitacaoRepository solicitacaoRepository;
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
-    private final AtendimentoContract atendimentoContract;
 
     @Transactional
     public Solicitacao registrar(
@@ -139,14 +137,10 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     /**
-     * Converte uma solicitação para o DTO e inclui o responsável do atendimento
-     * mais recente vinculado a ela, quando existir.
+     * Converte uma solicitação para o DTO com o responsável do atendimento
+     * mais recente já resolvido pelo chamador.
      */
-    public SolicitacaoResponse toResponse(Solicitacao solicitacao) {
-        String nomeResponsavel = atendimentoContract
-                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
-                .orElse(null);
-
+    public SolicitacaoResponse toResponse(Solicitacao solicitacao, String nomeResponsavel) {
         return SolicitacaoResponse.from(solicitacao, nomeResponsavel);
     }
 
@@ -184,6 +178,6 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Override
     public Optional<SolicitacaoResponse> findById(Long id) {
-        return solicitacaoRepository.findById(id).map(this::toResponse);
+        return solicitacaoRepository.findById(id).map(s -> toResponse(s, null));
     }
 }
