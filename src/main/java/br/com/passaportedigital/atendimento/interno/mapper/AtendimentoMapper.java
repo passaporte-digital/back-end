@@ -1,9 +1,11 @@
 package br.com.passaportedigital.atendimento.interno.mapper;
 
 import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
+import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -20,11 +22,11 @@ public class AtendimentoMapper {
                 .nomeResponsavel(request.nomeResponsavel().trim())
                 .prioridade(request.prioridade())
                 .categoriaTecnica(request.categoriaTecnica())
-                .status(br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO.EM_ANDAMENTO)
+                .status(STATUS_ATENDIMENTO.EM_ANDAMENTO)
                 .parecerTecnico("Aguardando avaliação técnica")
                 .acoesPreventivas("A definir após avaliação técnica")
                 .acoesCorretivas("A definir após avaliação técnica")
-                .statusMaquina("EM_MANUTENCAO")
+                .statusMaquina(STATUS_MAQUINA.EM_MANUTENCAO)
                 .build();
     }
 
@@ -47,7 +49,7 @@ public class AtendimentoMapper {
                 .parecerTecnico(request.parecerTecnico().trim())
                 .acoesPreventivas(request.acoesPreventivas().trim())
                 .acoesCorretivas(request.acoesCorretivas().trim())
-                .statusMaquina(request.statusMaquina().name())
+                .statusMaquina(request.statusMaquina())
                 .build();
     }
 
@@ -61,7 +63,7 @@ public class AtendimentoMapper {
         atendimento.setParecerTecnico(request.parecerTecnico().trim());
         atendimento.setAcoesPreventivas(request.acoesPreventivas().trim());
         atendimento.setAcoesCorretivas(request.acoesCorretivas().trim());
-        atendimento.setStatusMaquina(request.statusMaquina().name());
+        atendimento.setStatusMaquina(request.statusMaquina());
     }
 
     public AtendimentoResponse toResponse(Atendimento atendimento) {
