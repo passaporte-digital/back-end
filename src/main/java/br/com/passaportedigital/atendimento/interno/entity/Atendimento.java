@@ -1,6 +1,7 @@
 package br.com.passaportedigital.atendimento.interno.entity;
 
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import jakarta.persistence.*;
@@ -57,6 +58,7 @@ public class Atendimento {
     @Column(name = "acoes_corretivas", nullable = false, length = 200)
     private String acoesCorretivas;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status_maquina", nullable = false, length = 30)
-    private String statusMaquina;
+    private STATUS_MAQUINA statusMaquina;
 }

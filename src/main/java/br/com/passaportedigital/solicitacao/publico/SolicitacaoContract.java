@@ -55,5 +55,9 @@ public interface SolicitacaoContract {
     void reabrirParaManutencao(Long solicitacaoId);
 
     void encaminhar(Long solicitacaoId, PRIORIDADE prioridade);
-  
+
+    /**
+     * Cancela uma solicitação pelo ID, respeitando as permissões do usuário.
+     */
+    void cancelar(Long solicitacaoId, Long usuarioId, boolean isProfessor);
 }

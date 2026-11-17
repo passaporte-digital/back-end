@@ -110,7 +110,7 @@ class AtendimentoServiceTest {
                 .parecerTecnico("Parecer anterior")
                 .acoesPreventivas("Prevenção anterior")
                 .acoesCorretivas("Correção anterior")
-                .statusMaquina(STATUS_MAQUINA.OPERANDO.name())
+                .statusMaquina(STATUS_MAQUINA.OPERANDO)
                 .build();
         when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
         when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));

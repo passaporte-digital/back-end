@@ -40,7 +40,6 @@ public class AtendimentoService implements AtendimentoContract {
     private final SolicitacaoContract solicitacaoContract;
     private final MaquinaContract maquinaContract;
 
-
     @Transactional
     public AtendimentoResponse criar(AtendimentoRequest request, Long professorAutenticadoId) {
         validarProfessor(professorAutenticadoId);
@@ -102,7 +101,7 @@ public class AtendimentoService implements AtendimentoContract {
 
         if (STATUS_ATENDIMENTO.CONCLUIDO.equals(statusAnterior)
                 && STATUS_ATENDIMENTO.EM_ANDAMENTO.equals(atendimento.getStatus())
-                && STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+                && STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
             throw new ConflictException("Atendimento concluído só pode ser reaberto se a máquina não estiver operando");
         }
 
@@ -144,7 +143,7 @@ public class AtendimentoService implements AtendimentoContract {
     }
 
     private void aplicarRegraDeConclusao(Atendimento atendimento) {
-        if (!STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+        if (!STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
             atendimento.setStatus(STATUS_ATENDIMENTO.EM_ANDAMENTO);
             atendimento.setDataFim(null);
         }
@@ -155,12 +154,11 @@ public class AtendimentoService implements AtendimentoContract {
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
 
         maquinaContract.atualizarStatus(
-                solicitacao.maquinaId(), STATUS_MAQUINA.valueOf(atendimento.getStatusMaquina()));
-
+                solicitacao.maquinaId(), atendimento.getStatusMaquina());
 
         if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
             solicitacaoContract.concluir(atendimento.getSolicitacaoId());
-        } else if (!STATUS_MAQUINA.OPERANDO.name().equals(atendimento.getStatusMaquina())) {
+        } else if (!STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
             solicitacaoContract.reabrirParaManutencao(atendimento.getSolicitacaoId());
         }
     }

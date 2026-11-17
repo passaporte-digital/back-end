@@ -1,6 +1,7 @@
 package br.com.passaportedigital.atendimento.publico.dto.response;
 
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,5 +22,5 @@ public record AtendimentoResponse(
         String parecerTecnico,
         String acoesPreventivas,
         String acoesCorretivas,
-        String statusMaquina
+        STATUS_MAQUINA statusMaquina
 ) {}
