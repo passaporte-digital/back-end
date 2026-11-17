@@ -1,18 +1,22 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
+import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,7 +31,7 @@ class SolicitacaoServiceTest {
     @Mock SolicitacaoRepository solicitacaoRepository;
     @Mock MaquinaContract maquinaContract;
     @Mock IdentityContract identityContract;
-    @Mock AtendimentoRepository atendimentoRepository;
+    @Mock AtendimentoContract atendimentoContract;
 
     @InjectMocks SolicitacaoService solicitacaoService;
 
@@ -55,10 +59,51 @@ class SolicitacaoServiceTest {
         verify(solicitacaoRepository, never()).save(solicitacao);
     }
 
+    @Test
+    void toResponsePreencheResponsavelQuandoAtendimentoExiste() {
+        Solicitacao solicitacao = solicitacaoCompleta();
+        when(atendimentoContract.findNomeResponsavelMaisRecentePorSolicitacaoId(1L))
+                .thenReturn(Optional.of("Prof. Carlos"));
+
+        SolicitacaoResponse response = solicitacaoService.toResponse(solicitacao);
+
+        assertThat(response.id()).isEqualTo(1L);
+        assertThat(response.numero()).isEqualTo("SOL-2026-0001");
+        assertThat(response.nomeResponsavel()).isEqualTo("Prof. Carlos");
+        verify(atendimentoContract).findNomeResponsavelMaisRecentePorSolicitacaoId(1L);
+    }
+
+    @Test
+    void toResponseDeixaResponsavelNuloQuandoNaoHaAtendimento() {
+        Solicitacao solicitacao = solicitacaoCompleta();
+        when(atendimentoContract.findNomeResponsavelMaisRecentePorSolicitacaoId(1L))
+                .thenReturn(Optional.empty());
+
+        SolicitacaoResponse response = solicitacaoService.toResponse(solicitacao);
+
+        assertThat(response.id()).isEqualTo(1L);
+        assertThat(response.nomeResponsavel()).isNull();
+        verify(atendimentoContract).findNomeResponsavelMaisRecentePorSolicitacaoId(1L);
+    }
+
     private Solicitacao solicitacao(STATUS_SOLICITACAO status) {
         return Solicitacao.builder()
                 .id(1L)
                 .status(status)
+                .build();
+    }
+
+    private Solicitacao solicitacaoCompleta() {
+        return Solicitacao.builder()
+                .id(1L)
+                .numero("SOL-2026-0001")
+                .solicitanteId(10L)
+                .maquinaId(20L)
+                .tipo(CATEGORIA_TECNICA.MECANICA)
+                .descricao("Problema no motor")
+                .prioridade(PRIORIDADE.ALTA)
+                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .criadoEm(LocalDateTime.now())
                 .build();
     }
 }

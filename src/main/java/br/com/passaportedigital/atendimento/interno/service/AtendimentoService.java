@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /** Contém as regras de negócio e coordena as operações de atendimento. */
 @Service
@@ -118,6 +119,13 @@ public class AtendimentoService implements AtendimentoContract {
     @Override
     public List<CategoriaDto> contarPorCategoria() {
         return atendimentoRepository.contarPorCategoriaTecnica();
+    }
+
+    @Override
+    public Optional<String> findNomeResponsavelMaisRecentePorSolicitacaoId(Long solicitacaoId) {
+        return atendimentoRepository
+                .findFirstBySolicitacaoIdOrderByDataInicioDesc(solicitacaoId)
+                .map(Atendimento::getNomeResponsavel);
     }
 
     private Atendimento buscarEntidadePorId(Long id) {

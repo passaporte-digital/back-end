@@ -85,7 +85,7 @@ class AtendimentoServiceTest {
         prepararDependenciasDeCriacao();
 
         var resultado = atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.OPERANDO),
+                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().plusMinutes(1), STATUS_MAQUINA.OPERANDO),
                 PROFESSOR_ID);
 
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.CONCLUIDO);
