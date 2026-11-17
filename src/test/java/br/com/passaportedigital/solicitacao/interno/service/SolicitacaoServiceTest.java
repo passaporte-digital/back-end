@@ -11,10 +11,12 @@ import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.interno.mapper.SolicitacaoMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -34,6 +36,7 @@ class SolicitacaoServiceTest {
     @Mock MaquinaContract maquinaContract;
     @Mock IdentityContract identityContract;
     @Mock AtendimentoContract atendimentoContract;
+    @Spy SolicitacaoMapper solicitacaoMapper = new SolicitacaoMapper();
 
     @InjectMocks SolicitacaoService solicitacaoService;
 

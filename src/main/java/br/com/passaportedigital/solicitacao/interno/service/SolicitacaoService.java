@@ -1,11 +1,13 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
+import br.com.passaportedigital.solicitacao.interno.mapper.SolicitacaoMapper;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
@@ -28,16 +30,20 @@ public class SolicitacaoService implements SolicitacaoContract {
     private final SolicitacaoRepository solicitacaoRepository;
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
+    private final AtendimentoContract atendimentoContract;
+    private final SolicitacaoMapper solicitacaoMapper;
 
     public SolicitacaoService(
             SolicitacaoRepository solicitacaoRepository,
             MaquinaContract maquinaContract,
             IdentityContract identityContract,
-            @Lazy AtendimentoContract atendimentoContract) {
+            @Lazy AtendimentoContract atendimentoContract,
+            SolicitacaoMapper solicitacaoMapper) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.maquinaContract = maquinaContract;
         this.identityContract = identityContract;
         this.atendimentoContract = atendimentoContract;
+        this.solicitacaoMapper = solicitacaoMapper;
     }
 
     @Transactional
@@ -59,16 +65,15 @@ public class SolicitacaoService implements SolicitacaoContract {
             throw new NotFoundException("Máquina não encontrada.");
         }
 
-        Solicitacao solicitacao = Solicitacao.builder()
-                .solicitanteId(solicitanteId)
-                .maquinaId(maquinaId)
-                .tipo(tipo) // agora vem do usuário
-                .descricao(descricao)
-                .prioridade(prioridade)
-                .status(STATUS_SOLICITACAO.EM_ANALISE)
-                .criadoEm(LocalDateTime.now())
-                .numero("TEMP-" + System.nanoTime())
-                .build();
+        Solicitacao solicitacao = solicitacaoMapper.toEntity(
+                solicitanteId,
+                maquinaId,
+                tipo,
+                descricao,
+                prioridade,
+                "TEMP-" + System.nanoTime(),
+                LocalDateTime.now()
+        );
 
         Solicitacao salva = solicitacaoRepository.save(solicitacao);
 
@@ -178,11 +183,21 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     /**
-     * Converte uma solicitação para o DTO com o responsável do atendimento
-     * mais recente já resolvido pelo chamador.
+     * Converte uma solicitação para DTO incluindo o responsável pelo atendimento mais recente.
+     */
+    public SolicitacaoResponse toResponse(Solicitacao solicitacao) {
+        String nomeResponsavel = atendimentoContract
+                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
+                .orElse(null);
+
+        return solicitacaoMapper.toResponse(solicitacao, nomeResponsavel);
+    }
+
+    /**
+     * Converte uma solicitação para DTO informando explicitamente o nome do responsável.
      */
     public SolicitacaoResponse toResponse(Solicitacao solicitacao, String nomeResponsavel) {
-        return SolicitacaoResponse.from(solicitacao, nomeResponsavel);
+        return solicitacaoMapper.toResponse(solicitacao, nomeResponsavel);
     }
 
     // --- Implementação do SolicitacaoContract (Contrato Público para outros módulos) ---
@@ -219,6 +234,6 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Override
     public Optional<SolicitacaoResponse> findById(Long id) {
-        return solicitacaoRepository.findById(id).map(s -> toResponse(s, null));
+        return solicitacaoRepository.findById(id).map(this::toResponse);
     }
 }
