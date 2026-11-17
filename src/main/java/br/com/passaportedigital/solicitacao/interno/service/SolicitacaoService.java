@@ -4,6 +4,7 @@ import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
+import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
@@ -13,7 +14,7 @@ import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
-import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +24,23 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class SolicitacaoService implements SolicitacaoContract {
 
     private final SolicitacaoRepository solicitacaoRepository;
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
     private final AtendimentoContract atendimentoContract;
+
+    public SolicitacaoService(
+            SolicitacaoRepository solicitacaoRepository,
+            MaquinaContract maquinaContract,
+            IdentityContract identityContract,
+            @Lazy AtendimentoContract atendimentoContract) {
+        this.solicitacaoRepository = solicitacaoRepository;
+        this.maquinaContract = maquinaContract;
+        this.identityContract = identityContract;
+        this.atendimentoContract = atendimentoContract;
+    }
 
     @Transactional
     public Solicitacao registrar(
@@ -93,7 +104,6 @@ public class SolicitacaoService implements SolicitacaoContract {
         encaminharSolicitacao(solicitacaoId, prioridade);
     }
 
-
     @Transactional
     @Override
     public void concluir(Long solicitacaoId) {
@@ -123,6 +133,37 @@ public class SolicitacaoService implements SolicitacaoContract {
             solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
             solicitacaoRepository.save(solicitacao);
         }
+    }
+
+    @Transactional
+    public Solicitacao cancelarSolicitacao(Long solicitacaoId, Long usuarioId, boolean isProfessor) {
+        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
+            throw new ConflictException("Solicitação concluída não pode ser cancelada");
+        }
+
+        if (solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
+            throw new ConflictException("Solicitação já se encontra cancelada");
+        }
+
+        if (!isProfessor) {
+            if (!solicitacao.getSolicitanteId().equals(usuarioId)) {
+                throw new ForbiddenException("Você só pode cancelar suas próprias solicitações");
+            }
+            if (solicitacao.getStatus() != STATUS_SOLICITACAO.EM_ANALISE) {
+                throw new ConflictException("Aluno só pode cancelar solicitações com status em análise");
+            }
+        }
+
+        solicitacao.setStatus(STATUS_SOLICITACAO.CANCELADO);
+        return solicitacaoRepository.save(solicitacao);
+    }
+
+    @Transactional
+    @Override
+    public void cancelar(Long solicitacaoId, Long usuarioId, boolean isProfessor) {
+        cancelarSolicitacao(solicitacaoId, usuarioId, isProfessor);
     }
 
     public Solicitacao buscarPorId(Long solicitacaoId) {

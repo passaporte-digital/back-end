@@ -4,6 +4,7 @@ import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
+import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
@@ -21,6 +22,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -86,9 +88,99 @@ class SolicitacaoServiceTest {
         verify(atendimentoContract).findNomeResponsavelMaisRecentePorSolicitacaoId(1L);
     }
 
+    @Test
+    void professorCancelaSolicitacaoEmAnaliseComSucesso() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_ANALISE);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
+
+        Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
+
+        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        verify(solicitacaoRepository).save(solicitacao);
+    }
+
+    @Test
+    void professorCancelaSolicitacaoEmManutencaoComSucesso() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
+
+        Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
+
+        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        verify(solicitacaoRepository).save(solicitacao);
+    }
+
+    @Test
+    void alunoCancelaPropriaSolicitacaoEmAnaliseComSucesso() {
+        Solicitacao solicitacao = solicitacaoCompleta();
+        solicitacao.setStatus(STATUS_SOLICITACAO.EM_ANALISE);
+        solicitacao.setSolicitanteId(10L);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
+
+        Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 10L, false);
+
+        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        verify(solicitacaoRepository).save(solicitacao);
+    }
+
+    @Test
+    void cancelarRejeitaSolicitacaoJaConcluida() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+
+        assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("concluída não pode ser cancelada");
+
+        verify(solicitacaoRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelarRejeitaSolicitacaoJaCancelada() {
+        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+
+        assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("já se encontra cancelada");
+
+        verify(solicitacaoRepository, never()).save(any());
+    }
+
+    @Test
+    void alunoNaoPodeCancelarSolicitacaoDeOutroUsuario() {
+        Solicitacao solicitacao = solicitacaoCompleta();
+        solicitacao.setSolicitanteId(10L);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+
+        assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, false))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("Você só pode cancelar suas próprias solicitações");
+
+        verify(solicitacaoRepository, never()).save(any());
+    }
+
+    @Test
+    void alunoNaoPodeCancelarSolicitacaoEmManutencao() {
+        Solicitacao solicitacao = solicitacaoCompleta();
+        solicitacao.setSolicitanteId(10L);
+        solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+
+        assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 10L, false))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Aluno só pode cancelar solicitações com status em análise");
+
+        verify(solicitacaoRepository, never()).save(any());
+    }
+
     private Solicitacao solicitacao(STATUS_SOLICITACAO status) {
         return Solicitacao.builder()
                 .id(1L)
+                .solicitanteId(10L)
                 .status(status)
                 .build();
     }
