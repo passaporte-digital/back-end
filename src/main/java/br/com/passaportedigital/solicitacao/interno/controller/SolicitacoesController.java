@@ -1,5 +1,6 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.request.RegistrarSolicitacaoRequest;
@@ -25,6 +26,7 @@ import java.util.List;
 public class SolicitacoesController {
 
     private final SolicitacaoService solicitacaoService;
+    private final AtendimentoContract atendimentoContract;
 
     @PostMapping
     @PreAuthorize("hasRole('ALUNO')")
@@ -54,8 +56,11 @@ public class SolicitacoesController {
             @RequestParam PRIORIDADE prioridade) {
 
         var solicitacao = solicitacaoService.encaminharSolicitacao(id, prioridade);
+        String nomeResponsavel = atendimentoContract
+                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
+                .orElse(null);
 
-        return solicitacaoService.toResponse(solicitacao);
+        return solicitacaoService.toResponse(solicitacao, nomeResponsavel);
     }
 
     @PatchMapping("/{id}/cancelar")
@@ -81,7 +86,12 @@ public class SolicitacoesController {
     public List<SolicitacaoResponse> listarTodas() {
         return solicitacaoService.listarTodas()
                 .stream()
-                .map(solicitacaoService::toResponse)
+                .map(sol -> {
+                    String nomeResponsavel = atendimentoContract
+                            .findNomeResponsavelMaisRecentePorSolicitacaoId(sol.getId())
+                            .orElse(null);
+                    return solicitacaoService.toResponse(sol, nomeResponsavel);
+                })
                 .toList();
     }
 
@@ -95,7 +105,12 @@ public class SolicitacoesController {
 
         return solicitacaoService.listarPorSolicitante(solicitanteId)
                 .stream()
-                .map(solicitacaoService::toResponse)
+                .map(sol -> {
+                    String nomeResponsavel = atendimentoContract
+                            .findNomeResponsavelMaisRecentePorSolicitacaoId(sol.getId())
+                            .orElse(null);
+                    return solicitacaoService.toResponse(sol, nomeResponsavel);
+                })
                 .toList();
     }
 }
