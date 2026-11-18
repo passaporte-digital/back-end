@@ -43,7 +43,7 @@ class SolicitacaoServiceTest {
     @Test
     void reabrirParaManutencaoRetomaSolicitacaoConcluida() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(solicitacao)).thenReturn(solicitacao);
 
         solicitacaoService.reabrirParaManutencao(1L);
@@ -55,7 +55,7 @@ class SolicitacaoServiceTest {
     @Test
     void reabrirParaManutencaoNaoReabreSolicitacaoCancelada() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.reabrirParaManutencao(1L))
                 .isInstanceOf(ConflictException.class);
@@ -94,7 +94,7 @@ class SolicitacaoServiceTest {
     @Test
     void professorCancelaSolicitacaoEmAnaliseComSucesso() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_ANALISE);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
@@ -106,7 +106,7 @@ class SolicitacaoServiceTest {
     @Test
     void professorCancelaSolicitacaoEmManutencaoComSucesso() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_MANUTENCAO);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
@@ -120,7 +120,7 @@ class SolicitacaoServiceTest {
         Solicitacao solicitacao = solicitacaoCompleta();
         solicitacao.setStatus(STATUS_SOLICITACAO.EM_ANALISE);
         solicitacao.setSolicitanteId(10L);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 10L, false);
@@ -132,7 +132,7 @@ class SolicitacaoServiceTest {
     @Test
     void cancelarRejeitaSolicitacaoJaConcluida() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
                 .isInstanceOf(ConflictException.class)
@@ -144,7 +144,7 @@ class SolicitacaoServiceTest {
     @Test
     void cancelarRejeitaSolicitacaoJaCancelada() {
         Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
                 .isInstanceOf(ConflictException.class)
@@ -157,7 +157,7 @@ class SolicitacaoServiceTest {
     void alunoNaoPodeCancelarSolicitacaoDeOutroUsuario() {
         Solicitacao solicitacao = solicitacaoCompleta();
         solicitacao.setSolicitanteId(10L);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, false))
                 .isInstanceOf(ForbiddenException.class)
@@ -171,7 +171,7 @@ class SolicitacaoServiceTest {
         Solicitacao solicitacao = solicitacaoCompleta();
         solicitacao.setSolicitanteId(10L);
         solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
-        when(solicitacaoRepository.findById(1L)).thenReturn(Optional.of(solicitacao));
+        when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 10L, false))
                 .isInstanceOf(ConflictException.class)

@@ -7,7 +7,6 @@ import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.interno.mapper.SolicitacaoMapper;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
@@ -31,19 +30,16 @@ public class SolicitacaoService implements SolicitacaoContract {
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
     private final AtendimentoContract atendimentoContract;
-    private final SolicitacaoMapper solicitacaoMapper;
 
     public SolicitacaoService(
             SolicitacaoRepository solicitacaoRepository,
             MaquinaContract maquinaContract,
             IdentityContract identityContract,
-            @Lazy AtendimentoContract atendimentoContract,
-            SolicitacaoMapper solicitacaoMapper) {
+            @Lazy AtendimentoContract atendimentoContract) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.maquinaContract = maquinaContract;
         this.identityContract = identityContract;
         this.atendimentoContract = atendimentoContract;
-        this.solicitacaoMapper = solicitacaoMapper;
     }
 
     @Transactional
@@ -65,15 +61,16 @@ public class SolicitacaoService implements SolicitacaoContract {
             throw new NotFoundException("Máquina não encontrada.");
         }
 
-        Solicitacao solicitacao = solicitacaoMapper.toEntity(
-                solicitanteId,
-                maquinaId,
-                tipo,
-                descricao,
-                prioridade,
-                "TEMP-" + System.nanoTime(),
-                LocalDateTime.now()
-        );
+        Solicitacao solicitacao = Solicitacao.builder()
+                .solicitanteId(solicitanteId)
+                .maquinaId(maquinaId)
+                .tipo(tipo) // agora vem do usuário
+                .descricao(descricao)
+                .prioridade(prioridade)
+                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .criadoEm(LocalDateTime.now())
+                .numero("TEMP-" + System.nanoTime())
+                .build();
 
         Solicitacao salva = solicitacaoRepository.save(solicitacao);
 
@@ -88,8 +85,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     public Solicitacao encaminharSolicitacao(
             Long solicitacaoId,
             PRIORIDADE prioridade) {
-        Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA
                 || solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
@@ -110,7 +106,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     @Transactional
     @Override
     public void concluir(Long solicitacaoId) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
             return;
@@ -126,7 +122,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     @Transactional
     @Override
     public void reabrirParaManutencao(Long solicitacaoId) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
             throw new ConflictException("Solicitação cancelada não pode ser reaberta");
@@ -140,7 +136,7 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Transactional
     public Solicitacao cancelarSolicitacao(Long solicitacaoId, Long usuarioId, boolean isProfessor) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
             throw new ConflictException("Solicitação concluída não pode ser cancelada");
@@ -174,6 +170,11 @@ public class SolicitacaoService implements SolicitacaoContract {
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
     }
 
+    private Solicitacao buscarPorIdParaAtualizacao(Long solicitacaoId) {
+        return solicitacaoRepository.findByIdForUpdate(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
     public List<Solicitacao> listarTodas() {
         return solicitacaoRepository.findAll();
     }
@@ -183,21 +184,18 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     /**
-     * Converte uma solicitação para DTO incluindo o responsável pelo atendimento mais recente.
+     * Converte uma solicitação para o DTO com o responsável do atendimento
+     * mais recente já resolvido pelo chamador.
      */
+    public SolicitacaoResponse toResponse(Solicitacao solicitacao, String nomeResponsavel) {
+        return SolicitacaoResponse.from(solicitacao, nomeResponsavel);
+    }
+
     public SolicitacaoResponse toResponse(Solicitacao solicitacao) {
         String nomeResponsavel = atendimentoContract
                 .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
                 .orElse(null);
-
-        return solicitacaoMapper.toResponse(solicitacao, nomeResponsavel);
-    }
-
-    /**
-     * Converte uma solicitação para DTO informando explicitamente o nome do responsável.
-     */
-    public SolicitacaoResponse toResponse(Solicitacao solicitacao, String nomeResponsavel) {
-        return solicitacaoMapper.toResponse(solicitacao, nomeResponsavel);
+        return toResponse(solicitacao, nomeResponsavel);
     }
 
     // --- Implementação do SolicitacaoContract (Contrato Público para outros módulos) ---
@@ -234,6 +232,6 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Override
     public Optional<SolicitacaoResponse> findById(Long id) {
-        return solicitacaoRepository.findById(id).map(this::toResponse);
+        return solicitacaoRepository.findById(id).map(s -> toResponse(s, null));
     }
 }

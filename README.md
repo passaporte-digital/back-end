@@ -127,14 +127,12 @@ back-end/
     └── src/
         ├── main/
         │   ├── java/Projeto/Passaporte/digital/
-        │   │   ├── AnexoSolicitacao/
         │   │   ├── Atendimento/
         │   │   ├── Maquina/
-        │   │   ├── ParecerTecnico/
-        │   │   ├── Perfil/
+        │   │   ├── Identidade/
         │   │   ├── Solicitacao/
-        │   │   ├── Usuario/
-        │   │   ├── Execption/
+        │   │   ├── Shared/
+        │   │   ├── Dashboard/
         │   │   └── Application.java
         │   └── resources/
         │       └── application.properties
@@ -196,6 +194,8 @@ A porta padrão do Spring Boot é `8080`, a menos que outra porta seja definida 
 ```bash
 ./mvnw test
 ```
+
+Os testes usam o perfil `test` e o banco H2 em memória configurados em `src/test/resources/application-test.properties`. A execução da suíte não precisa de PostgreSQL, Cloudinary ou credenciais locais; a base temporária é recriada para o contexto de teste.
 
 ## Endpoints
 
