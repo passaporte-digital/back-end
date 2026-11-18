@@ -85,8 +85,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     public Solicitacao encaminharSolicitacao(
             Long solicitacaoId,
             PRIORIDADE prioridade) {
-        Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA
                 || solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
@@ -107,7 +106,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     @Transactional
     @Override
     public void concluir(Long solicitacaoId) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
             return;
@@ -123,7 +122,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     @Transactional
     @Override
     public void reabrirParaManutencao(Long solicitacaoId) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CANCELADO) {
             throw new ConflictException("Solicitação cancelada não pode ser reaberta");
@@ -137,7 +136,7 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Transactional
     public Solicitacao cancelarSolicitacao(Long solicitacaoId, Long usuarioId, boolean isProfessor) {
-        Solicitacao solicitacao = buscarPorId(solicitacaoId);
+        Solicitacao solicitacao = buscarPorIdParaAtualizacao(solicitacaoId);
 
         if (solicitacao.getStatus() == STATUS_SOLICITACAO.CONCLUIDA) {
             throw new ConflictException("Solicitação concluída não pode ser cancelada");
@@ -168,6 +167,11 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     public Solicitacao buscarPorId(Long solicitacaoId) {
         return solicitacaoRepository.findById(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
+    private Solicitacao buscarPorIdParaAtualizacao(Long solicitacaoId) {
+        return solicitacaoRepository.findByIdForUpdate(solicitacaoId)
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
     }
 

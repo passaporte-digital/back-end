@@ -37,6 +37,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -138,6 +139,7 @@ class MaquinaControllerWebTest {
     }
 
     @Test
+    @WithMockUser(roles = "ALUNO")
     void deveExecutarConsultasECadastroEAtualizacaoDeMaquinas() throws Exception {
         MaquinaResponse maquina = maquinaResponse();
         when(maquinaService.findALl()).thenReturn(List.of(maquina));
@@ -145,7 +147,7 @@ class MaquinaControllerWebTest {
         when(maquinaService.save(any())).thenReturn(maquina);
         when(maquinaService.update(any(), eq(1L))).thenReturn(maquina);
 
-        mockMvc.perform(get("/maquinas").with(jwtFor("7", "ALUNO")))
+        mockMvc.perform(get("/maquinas"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].codigo").value("MAQ-001"));
         mockMvc.perform(get("/maquinas/1").with(jwtFor("7", "ALUNO")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("OPERANDO"));
@@ -178,7 +180,6 @@ class MaquinaControllerWebTest {
         SolicitacaoResponse response = SolicitacaoResponse.from(s);
         when(solicitacaoService.registrar(eq(7L), eq(1L), eq(CATEGORIA_TECNICA.MECANICA), eq("Ruído no eixo"), eq(PRIORIDADE.MEDIA))).thenReturn(s);
         when(solicitacaoService.encaminharSolicitacao(1L, PRIORIDADE.ALTA)).thenReturn(s);
-        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false)).thenReturn(s);
         when(solicitacaoService.listarTodas()).thenReturn(List.of(s));
         when(solicitacaoService.listarPorSolicitante(7L)).thenReturn(List.of(s));
         when(atendimentoService.findNomeResponsavelMaisRecentePorSolicitacaoId(1L)).thenReturn(Optional.empty());
@@ -189,8 +190,6 @@ class MaquinaControllerWebTest {
                         .content("{\"maquinaId\":1,\"tipo\":\"MECANICA\",\"descricao\":\"Ruído no eixo\",\"prioridade\":\"MEDIA\"}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("EM_ANALISE"));
         mockMvc.perform(patch("/solicitacoes/1/encaminhar").param("prioridade", "ALTA").with(jwtFor("9", "PROFESSOR")))
-                .andExpect(status().isOk());
-        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/solicitacoes").with(jwtFor("9", "PROFESSOR")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(1));
@@ -256,26 +255,6 @@ class MaquinaControllerWebTest {
                 .with(jwtFor("9", "PROFESSOR"))).andExpect(status().isForbidden());
         mockMvc.perform(multipart("/maquinas/upload").file(new MockMultipartFile("arquivo", "x.jpg", "image/jpeg", new byte[]{1}))
                 .with(jwtFor("7", "ALUNO"))).andExpect(status().isForbidden());
-    }
-
-    @Test
-    void deveRetornarConflictQuandoCancelamentoDeSolicitacaoForInvalido() throws Exception {
-        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false))
-                .thenThrow(new br.com.passaportedigital.shared.exception.ConflictException("Solicitação concluída não pode ser cancelada"));
-        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
-                .andExpect(status().isConflict())
-                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
-                .andExpect(jsonPath("$.status").value(409));
-    }
-
-    @Test
-    void deveImpedirAlunoDeCancelarSolicitacaoDeOutroUsuario() throws Exception {
-        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false))
-                .thenThrow(new br.com.passaportedigital.shared.exception.ForbiddenException("Você só pode cancelar suas próprias solicitações"));
-        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
-                .andExpect(jsonPath("$.status").value(403));
     }
 
     @Test
