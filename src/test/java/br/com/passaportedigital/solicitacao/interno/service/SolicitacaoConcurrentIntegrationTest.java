@@ -1,6 +1,5 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
@@ -9,7 +8,10 @@ import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +22,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:passaporte-concurrency;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
@@ -27,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class SolicitacaoConcurrentIntegrationTest {
 
@@ -34,7 +39,7 @@ class SolicitacaoConcurrentIntegrationTest {
     private SolicitacaoRepository solicitacaoRepository;
 
     @Autowired
-    private SolicitacaoService solicitacaoService;
+    private MockMvc mockMvc;
 
     @Test
     void deveSerializarCancelamentosConcorrentesDaMesmaSolicitacao() throws Exception {
@@ -56,14 +61,14 @@ class SolicitacaoConcurrentIntegrationTest {
             var cancelamento = (java.util.concurrent.Callable<Integer>) () -> {
                 prontos.countDown();
                 if (!iniciar.await(5, TimeUnit.SECONDS)) {
-                    throw new IllegalStateException("As duas operações não chegaram ao ponto de disparo.");
+                    throw new IllegalStateException("As duas requisições não chegaram ao ponto de disparo.");
                 }
-                try {
-                    solicitacaoService.cancelarSolicitacao(solicitacao.getId(), 77L, false);
-                    return 200;
-                } catch (ConflictException e) {
-                    return 409;
-                }
+                return mockMvc.perform(patch("/solicitacoes/{id}/cancelar", solicitacao.getId())
+                                .with(jwt().jwt(token -> token.subject("77"))
+                                        .authorities(new SimpleGrantedAuthority("ROLE_ALUNO"))))
+                        .andReturn()
+                        .getResponse()
+                        .getStatus();
             };
 
             Future<Integer> primeiro = executor.submit(cancelamento);

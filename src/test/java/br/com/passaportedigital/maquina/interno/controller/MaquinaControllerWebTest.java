@@ -198,6 +198,45 @@ class MaquinaControllerWebTest {
     }
 
     @Test
+    void deveCancelarSolicitacaoPeloEndpointHttpComoAlunoDono() throws Exception {
+        Solicitacao s = solicitacao();
+        s.setStatus(STATUS_SOLICITACAO.CANCELADO);
+        SolicitacaoResponse response = SolicitacaoResponse.from(s);
+        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false)).thenReturn(s);
+        when(solicitacaoService.toResponse(s)).thenReturn(response);
+
+        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELADO"));
+
+        org.mockito.Mockito.verify(solicitacaoService).cancelarSolicitacao(1L, 7L, false);
+    }
+
+    @Test
+    void deveRetornarForbiddenAoCancelarSolicitacaoDeOutroAlunoPeloHttp() throws Exception {
+        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false))
+                .thenThrow(new br.com.passaportedigital.shared.exception.ForbiddenException(
+                        "Você só pode cancelar suas próprias solicitações"));
+
+        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
+    void deveRetornarConflictAoCancelarSolicitacaoEmEstadoInvalidoPeloHttp() throws Exception {
+        when(solicitacaoService.cancelarSolicitacao(1L, 7L, false))
+                .thenThrow(new br.com.passaportedigital.shared.exception.ConflictException(
+                        "Aluno só pode cancelar solicitações com status em análise"));
+
+        mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
     void deveExecutarInclusaoEConsultaDeAnexos() throws Exception {
         when(anexoService.anexar(eq(1L), eq(7L), any())).thenReturn(new AnexoResponse(2L, 1L, "https://example.test/anexo.jpg", 128L));
         when(anexoService.listar(1L, 7L, false)).thenReturn(List.of(new AnexoResponse(2L, 1L, "https://example.test/anexo.jpg", 128L)));
