@@ -24,7 +24,7 @@ jobs:
           cache: maven
 
       - name: Run tests and generate coverage
-        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+        run: bash ./mvnw --batch-mode --no-transfer-progress clean verify
 
       - name: Upload test and coverage reports
         if: always()
