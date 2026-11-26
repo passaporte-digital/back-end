@@ -49,6 +49,25 @@ class SolicitacoesControllerValidationSliceTest {
     }
 
     @Test
+    void deveRetornarBadRequestQuandoDescricaoExcedeDuzentosCaracteres() throws Exception {
+        String descricao = "a".repeat(201);
+        String payload = """
+                {"maquinaId":1,"tipo":"MECANICA","descricao":"%s","prioridade":"MEDIA"}
+                """.formatted(descricao);
+
+        mockMvc.perform(post("/solicitacoes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.descricao").exists())
+                .andExpect(jsonPath("$.stackTrace").doesNotExist());
+
+        verifyNoInteractions(solicitacaoService, atendimentoContract);
+    }
+
+    @Test
     void deveRetornarBadRequestQuandoEnumDoPayloadTemFormatoInvalido() throws Exception {
         mockMvc.perform(post("/solicitacoes")
                         .contentType(MediaType.APPLICATION_JSON)
