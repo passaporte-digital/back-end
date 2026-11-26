@@ -24,6 +24,8 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 
     long countByStatus(STATUS_SOLICITACAO status);
 
+    long countByStatusNot(STATUS_SOLICITACAO status);
+
     @Query("""
         SELECT new br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto(
             YEAR(s.criadoEm),

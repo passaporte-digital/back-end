@@ -202,7 +202,7 @@ public class SolicitacaoService implements SolicitacaoContract {
 
     @Override
     public long countTotal() {
-        return solicitacaoRepository.count();
+        return solicitacaoRepository.countByStatusNot(STATUS_SOLICITACAO.CANCELADO);
     }
 
     @Override
