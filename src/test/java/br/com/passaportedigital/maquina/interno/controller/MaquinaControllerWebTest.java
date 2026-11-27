@@ -60,7 +60,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -88,7 +87,23 @@ class MaquinaControllerWebTest {
     void deveRetornarUnauthorizedQuandoListarSemAutenticacao() throws Exception {
         mockMvc.perform(get("/maquinas"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().exists("WWW-Authenticate"));
+                .andExpect(header().exists("WWW-Authenticate"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void devePermitirApenasOrigensConfiguradasNoCors() throws Exception {
+        mockMvc.perform(get("/maquinas").header("Origin", "http://localhost:3000"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
+
+        mockMvc.perform(get("/maquinas").header("Origin", "https://malicioso.exemplo"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     @Test
@@ -97,7 +112,9 @@ class MaquinaControllerWebTest {
                         .with(user("aluno").roles("ALUNO"))
                         .contentType("application/json")
                         .content("{\"nome\":\"Torno CNC\"}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(403));
 
         verifyNoInteractions(maquinaService);
     }

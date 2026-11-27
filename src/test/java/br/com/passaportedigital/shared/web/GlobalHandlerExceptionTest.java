@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,6 +72,28 @@ class GlobalHandlerExceptionTest {
                 .andExpect(jsonPath("$.exception").doesNotExist());
     }
 
+    @Test
+    void deveConverterExcecaoDeAutenticacaoEmProblemDetailSemVazarDetalhes() throws Exception {
+        mockMvc.perform(get("/teste/autenticacao"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.title").value("Unauthorized"))
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido"))
+                .andExpect(jsonPath("$.stackTrace").doesNotExist());
+    }
+
+    @Test
+    void deveConverterExcecaoDeAcessoNegadoEmProblemDetailSemVazarDetalhes() throws Exception {
+        mockMvc.perform(get("/teste/acesso-negado"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.title").value("Forbidden"))
+                .andExpect(jsonPath("$.detail").value("Você não tem permissão para acessar este recurso"))
+                .andExpect(jsonPath("$.stackTrace").doesNotExist());
+    }
+
     @RestController
     static class EndpointDeTeste {
 
@@ -81,6 +105,16 @@ class GlobalHandlerExceptionTest {
         @GetMapping("/teste/persistencia")
         void lancarViolacaoDeIntegridade() {
             throw new DataIntegrityViolationException("constraint usuarios_email: private database detail");
+        }
+
+        @GetMapping("/teste/autenticacao")
+        void lancarErroAutenticacao() {
+            throw new BadCredentialsException("detalhe interno do provedor");
+        }
+
+        @GetMapping("/teste/acesso-negado")
+        void lancarAcessoNegado() {
+            throw new AccessDeniedException("detalhe interno de permissao");
         }
 
         @PostMapping("/teste/validacao")
