@@ -8,9 +8,9 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(
-        title = "Projeto API",
+        title = "Passaporte Digital API",
         version = "v1",
-        description = "Monolito modular: identity, student e teacher"))
+        description = "API REST do Passaporte Digital das Máquinas (Centro WEG/SENAI)"))
 @SecurityScheme(
         name = SwaggerConfig.BEARER_AUTH,
         type = SecuritySchemeType.HTTP,

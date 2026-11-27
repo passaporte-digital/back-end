@@ -4,7 +4,6 @@ import br.com.passaportedigital.shared.exception.ArmazenamentoException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 

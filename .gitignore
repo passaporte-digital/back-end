@@ -39,3 +39,6 @@ build/
 
 ### Uploads locais ###
 uploads/
+
+### Logs locais ###
+*.log
