@@ -18,14 +18,19 @@ import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
+import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
+import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Contém as regras de negócio e coordena as operações de atendimento. */
@@ -53,8 +58,13 @@ public class AtendimentoService implements AtendimentoContract {
         aplicarRegraDeConclusao(atendimento);
         validarConsistenciaConclusao(atendimento);
 
+        SolicitacaoResponse solicitacao = buscarSolicitacao(request.solicitacaoId());
+        if (STATUS_SOLICITACAO.CANCELADO.equals(solicitacao.status())) {
+            throw new ConflictException("Não é possível criar atendimento para uma solicitação cancelada");
+        }
+
         atendimento = atendimentoRepository.save(atendimento);
-        sincronizarSolicitacaoEMaquina(atendimento);
+        sincronizarSolicitacaoEMaquina(atendimento, solicitacao);
 
         return atendimentoMapper.toResponse(atendimento);
     }
@@ -62,8 +72,9 @@ public class AtendimentoService implements AtendimentoContract {
     @Transactional
     public AtendimentoResponse encaminhar(EncaminharSolicitacaoRequest request, Long professorId) {
         validarProfessor(professorId);
-        solicitacaoContract.findById(request.solicitacaoId())
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+
+        solicitacaoContract.encaminhar(request.solicitacaoId(), request.prioridade());
+        SolicitacaoResponse solicitacao = buscarSolicitacao(request.solicitacaoId());
 
         Atendimento atendimento = atendimentoRepository
                 .findFirstBySolicitacaoIdOrderByDataInicioDesc(request.solicitacaoId())
@@ -74,7 +85,7 @@ public class AtendimentoService implements AtendimentoContract {
                 .orElseGet(() -> atendimentoMapper.encaminhar(request, professorId, LocalDateTime.now()));
 
         Atendimento salvo = atendimentoRepository.save(atendimento);
-        solicitacaoContract.encaminhar(request.solicitacaoId(), request.prioridade());
+        maquinaContract.atualizarStatus(solicitacao.maquinaId(), salvo.getStatusMaquina());
         return atendimentoMapper.toResponse(salvo);
     }
 
@@ -131,9 +142,28 @@ public class AtendimentoService implements AtendimentoContract {
                 .map(Atendimento::getNomeResponsavel);
     }
 
+    @Override
+    public Map<Long, String> findNomesResponsaveisMaisRecentesPorSolicitacaoIds(Collection<Long> solicitacaoIds) {
+        if (solicitacaoIds == null || solicitacaoIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> responsaveis = new HashMap<>();
+        for (Object[] linha : atendimentoRepository.findResponsaveisPorSolicitacaoIds(solicitacaoIds)) {
+            Long solicitacaoId = (Long) linha[0];
+            String nomeResponsavel = (String) linha[1];
+            responsaveis.putIfAbsent(solicitacaoId, nomeResponsavel);
+        }
+        return responsaveis;
+    }
+
     private Atendimento buscarEntidadePorId(Long id) {
         return atendimentoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Atendimento com ID " + id + " não foi encontrado"));
+    }
+
+    private SolicitacaoResponse buscarSolicitacao(Long solicitacaoId) {
+        return solicitacaoContract.findById(solicitacaoId)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
     }
 
     private void validarProfessor(Long professorId) {
@@ -154,9 +184,10 @@ public class AtendimentoService implements AtendimentoContract {
     }
 
     private void sincronizarSolicitacaoEMaquina(Atendimento atendimento) {
-        var solicitacao = solicitacaoContract.findById(atendimento.getSolicitacaoId())
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+        sincronizarSolicitacaoEMaquina(atendimento, buscarSolicitacao(atendimento.getSolicitacaoId()));
+    }
 
+    private void sincronizarSolicitacaoEMaquina(Atendimento atendimento, SolicitacaoResponse solicitacao) {
         maquinaContract.atualizarStatus(
                 solicitacao.maquinaId(), atendimento.getStatusMaquina());
 

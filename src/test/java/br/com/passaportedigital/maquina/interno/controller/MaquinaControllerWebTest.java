@@ -183,8 +183,9 @@ class MaquinaControllerWebTest {
         when(solicitacaoService.listarTodas()).thenReturn(List.of(s));
         when(solicitacaoService.listarPorSolicitante(7L)).thenReturn(List.of(s));
         when(atendimentoService.findNomeResponsavelMaisRecentePorSolicitacaoId(1L)).thenReturn(Optional.empty());
+        when(atendimentoService.findNomesResponsaveisMaisRecentesPorSolicitacaoIds(List.of(1L)))
+                .thenReturn(java.util.Map.of(1L, "Prof. Carlos"));
         when(solicitacaoService.toResponse(eq(s), any())).thenReturn(response);
-        when(solicitacaoService.toResponse(s)).thenReturn(response);
 
         mockMvc.perform(post("/solicitacoes").with(jwtFor("7", "ALUNO")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"maquinaId\":1,\"tipo\":\"MECANICA\",\"descricao\":\"Ruído no eixo\",\"prioridade\":\"MEDIA\"}"))
@@ -203,7 +204,8 @@ class MaquinaControllerWebTest {
         s.setStatus(STATUS_SOLICITACAO.CANCELADO);
         SolicitacaoResponse response = SolicitacaoResponse.from(s);
         when(solicitacaoService.cancelarSolicitacao(1L, 7L, false)).thenReturn(s);
-        when(solicitacaoService.toResponse(s)).thenReturn(response);
+        when(atendimentoService.findNomeResponsavelMaisRecentePorSolicitacaoId(1L)).thenReturn(Optional.empty());
+        when(solicitacaoService.toResponse(eq(s), any())).thenReturn(response);
 
         mockMvc.perform(patch("/solicitacoes/1/cancelar").with(jwtFor("7", "ALUNO")))
                 .andExpect(status().isOk())

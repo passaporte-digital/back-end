@@ -1,10 +1,10 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
+import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
@@ -14,7 +14,7 @@ import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
-import org.springframework.context.annotation.Lazy;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,25 +22,16 @@ import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SolicitacaoService implements SolicitacaoContract {
 
     private final SolicitacaoRepository solicitacaoRepository;
     private final MaquinaContract maquinaContract;
     private final IdentityContract identityContract;
-    private final AtendimentoContract atendimentoContract;
-
-    public SolicitacaoService(
-            SolicitacaoRepository solicitacaoRepository,
-            MaquinaContract maquinaContract,
-            IdentityContract identityContract,
-            @Lazy AtendimentoContract atendimentoContract) {
-        this.solicitacaoRepository = solicitacaoRepository;
-        this.maquinaContract = maquinaContract;
-        this.identityContract = identityContract;
-        this.atendimentoContract = atendimentoContract;
-    }
 
     @Transactional
     public Solicitacao registrar(
@@ -51,7 +42,7 @@ public class SolicitacaoService implements SolicitacaoContract {
             PRIORIDADE prioridade) {
 
         if (tipo == null) {
-            throw new IllegalArgumentException("Categoria técnica é obrigatória.");
+            throw new InvalidDataException("Categoria técnica é obrigatória.");
         }
 
         identityContract.findById(solicitanteId)
@@ -69,7 +60,7 @@ public class SolicitacaoService implements SolicitacaoContract {
                 .prioridade(prioridade)
                 .status(STATUS_SOLICITACAO.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
-                .numero("TEMP-" + System.nanoTime())
+                .numero("TEMP-" + UUID.randomUUID().toString().replace("-", "").substring(0, 25))
                 .build();
 
         Solicitacao salva = solicitacaoRepository.save(solicitacao);
@@ -98,6 +89,7 @@ public class SolicitacaoService implements SolicitacaoContract {
         return solicitacaoRepository.save(solicitacao);
     }
 
+    @Transactional
     @Override
     public void encaminhar(Long solicitacaoId, PRIORIDADE prioridade) {
         encaminharSolicitacao(solicitacaoId, prioridade);
@@ -192,10 +184,7 @@ public class SolicitacaoService implements SolicitacaoContract {
     }
 
     public SolicitacaoResponse toResponse(Solicitacao solicitacao) {
-        String nomeResponsavel = atendimentoContract
-                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
-                .orElse(null);
-        return toResponse(solicitacao, nomeResponsavel);
+        return toResponse(solicitacao, null);
     }
 
     // --- Implementação do SolicitacaoContract (Contrato Público para outros módulos) ---

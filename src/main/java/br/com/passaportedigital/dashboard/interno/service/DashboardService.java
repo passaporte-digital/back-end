@@ -10,6 +10,7 @@ import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class DashboardService {
     private final MaquinaContract maquinaContract;
     private final AtendimentoContract atendimentoContract;
 
+    @Transactional(readOnly = true)
     public DashboardDto obterDadosDashboard() {
         SolicitacoesDashboardDto solicitacoes = new SolicitacoesDashboardDto(
                 solicitacaoContract.countTotal(),

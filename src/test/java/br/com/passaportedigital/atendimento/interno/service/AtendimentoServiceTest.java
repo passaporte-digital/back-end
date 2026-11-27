@@ -5,6 +5,7 @@ import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
 import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
 import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
+import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.identidade.publico.Role;
@@ -26,6 +27,8 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -180,6 +183,62 @@ class AtendimentoServiceTest {
                 .hasMessageContaining("data de conclusão é obrigatória");
 
         verify(atendimentoRepository, never()).save(any(Atendimento.class));
+    }
+
+    @Test
+    void criarRejeitaSolicitacaoCancelada() {
+        autorizarProfessor();
+        when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(false);
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(new SolicitacaoResponse(
+                SOLICITACAO_ID, "SOL-2026-0012", 19L, MAQUINA_ID, CATEGORIA_TECNICA.ELETRICA,
+                "Problema elétrico", PRIORIDADE.ALTA, STATUS_SOLICITACAO.CANCELADO,
+                LocalDateTime.now().minusDays(1), null)));
+
+        assertThatThrownBy(() -> atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("solicitação cancelada");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+        verify(maquinaContract, never()).atualizarStatus(any(), any());
+    }
+
+    @Test
+    void encaminharAtualizaSolicitacaoEMaquinaParaManutencao() {
+        autorizarProfessor();
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+        when(atendimentoRepository.findFirstBySolicitacaoIdOrderByDataInicioDesc(SOLICITACAO_ID))
+                .thenReturn(Optional.empty());
+        when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var resultado = atendimentoService.encaminhar(
+                new EncaminharSolicitacaoRequest(SOLICITACAO_ID, PRIORIDADE.URGENTE, CATEGORIA_TECNICA.ELETRICA, "Carlos"),
+                PROFESSOR_ID);
+
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.statusMaquina()).isEqualTo(STATUS_MAQUINA.EM_MANUTENCAO);
+        assertThat(resultado.nomeResponsavel()).isEqualTo("Carlos");
+        verify(solicitacaoContract).encaminhar(SOLICITACAO_ID, PRIORIDADE.URGENTE);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO);
+    }
+
+    @Test
+    void findNomesResponsaveisEmLoteSelecionaMaisRecentePorSolicitacao() {
+        when(atendimentoRepository.findResponsaveisPorSolicitacaoIds(List.of(1L, 2L)))
+                .thenReturn(List.of(
+                        new Object[]{1L, "Mais Recente"},
+                        new Object[]{1L, "Mais Antigo"},
+                        new Object[]{2L, "Outro Técnico"}
+                ));
+
+        Map<Long, String> mapa = atendimentoService
+                .findNomesResponsaveisMaisRecentesPorSolicitacaoIds(List.of(1L, 2L));
+
+        assertThat(mapa).containsExactlyInAnyOrderEntriesOf(Map.of(
+                1L, "Mais Recente",
+                2L, "Outro Técnico"
+        ));
+        assertThat(atendimentoService.findNomesResponsaveisMaisRecentesPorSolicitacaoIds(List.of())).isEmpty();
     }
 
     private void prepararDependenciasDeCriacao() {
