@@ -44,6 +44,10 @@ public class AtendimentoService implements AtendimentoContract {
     public AtendimentoResponse criar(AtendimentoRequest request, Long professorAutenticadoId) {
         validarProfessor(professorAutenticadoId);
 
+        if (atendimentoRepository.existsBySolicitacaoId(request.solicitacaoId())) {
+            throw new ConflictException("Já existe um atendimento para esta solicitação");
+        }
+
         LocalDateTime dataInicio = LocalDateTime.now();
         Atendimento atendimento = atendimentoMapper.toEntity(request, professorAutenticadoId, dataInicio);
         aplicarRegraDeConclusao(atendimento);
@@ -176,6 +180,10 @@ public class AtendimentoService implements AtendimentoContract {
 
         if (dataFim != null && dataFim.isBefore(atendimento.getDataInicio())) {
             throw new InvalidDataException("A data de conclusão não pode ser anterior à data de início");
+        }
+
+        if (dataFim != null && dataFim.isAfter(LocalDateTime.now())) {
+            throw new InvalidDataException("A data de conclusão não pode estar no futuro");
         }
     }
 }
