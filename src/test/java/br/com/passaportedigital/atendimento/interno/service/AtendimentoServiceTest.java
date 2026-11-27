@@ -81,18 +81,62 @@ class AtendimentoServiceTest {
     }
 
     @Test
-    void criarComMaquinaOperandoConcluiAtendimentoESolicitacao() {
+    void criarIniciaAtendimentoEmAndamentoComMaquinaOperando() {
         prepararDependenciasDeCriacao();
 
         var resultado = atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().plusMinutes(1), STATUS_MAQUINA.OPERANDO),
+                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO),
                 PROFESSOR_ID);
 
+        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.dataFim()).isNull();
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO);
+        verify(solicitacaoContract, never()).reabrirParaManutencao(SOLICITACAO_ID);
+        verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
+    }
+
+    @Test
+    void criarRejeitaSegundoAtendimentoParaSolicitacao() {
+        autorizarProfessor();
+        when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.EM_MANUTENCAO), PROFESSOR_ID))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Já existe um atendimento para esta solicitação");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+        verify(maquinaContract, never()).atualizarStatus(any(), any());
+    }
+
+    @Test
+    void atualizarConcluiAtendimentoComDataFimPassada() {
+        Atendimento atendimento = atendimentoEmAndamento();
+        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
+        when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+
+        var resultado = atendimentoService.atualizar(
+                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().minusMinutes(1), STATUS_MAQUINA.OPERANDO));
+
         assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.CONCLUIDO);
-        assertThat(resultado.dataFim()).isNotNull();
+        assertThat(resultado.dataFim()).isNotNull().isBeforeOrEqualTo(LocalDateTime.now());
         verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO);
         verify(solicitacaoContract).concluir(SOLICITACAO_ID);
-        verify(solicitacaoContract, never()).reabrirParaManutencao(SOLICITACAO_ID);
+    }
+
+    @Test
+    void atualizarRejeitaDataFimFutura() {
+        Atendimento atendimento = atendimentoEmAndamento();
+        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
+
+        assertThatThrownBy(() -> atendimentoService.atualizar(
+                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().plusMinutes(5), STATUS_MAQUINA.OPERANDO)))
+                .isInstanceOf(InvalidDataException.class)
+                .hasMessageContaining("não pode estar no futuro");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+        verify(maquinaContract, never()).atualizarStatus(any(), any());
     }
 
     @Test
@@ -140,8 +184,26 @@ class AtendimentoServiceTest {
 
     private void prepararDependenciasDeCriacao() {
         autorizarProfessor();
+        when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(false);
         when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+    }
+
+    private Atendimento atendimentoEmAndamento() {
+        return Atendimento.builder()
+                .id(3L)
+                .solicitacaoId(SOLICITACAO_ID)
+                .professorId(PROFESSOR_ID)
+                .dataInicio(LocalDateTime.now().minusDays(1))
+                .nomeResponsavel("Responsável")
+                .prioridade(PRIORIDADE.ALTA)
+                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
+                .status(STATUS_ATENDIMENTO.EM_ANDAMENTO)
+                .parecerTecnico("Parecer anterior")
+                .acoesPreventivas("Prevenção anterior")
+                .acoesCorretivas("Correção anterior")
+                .statusMaquina(STATUS_MAQUINA.EM_MANUTENCAO)
+                .build();
     }
 
     private void autorizarProfessor() {

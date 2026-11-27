@@ -2,10 +2,12 @@ package br.com.passaportedigital.maquina.interno.Service;
 
 import br.com.passaportedigital.maquina.interno.Mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
+import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
+import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.shared.storage.ArmazenamentoImagemService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,6 +48,52 @@ class MaquinaServiceTest {
 
         assertThat(resultado.codigo()).isEqualTo("MAQ-001");
         assertThat(resultado.status()).isEqualTo(STATUS_MAQUINA.OPERANDO);
+    }
+
+    @Test
+    void cadastroRejeitaCodigoDuplicadoAntesDeSalvar() {
+        when(maquinaRepository.gerarProximoCodigo()).thenReturn(1L);
+        when(maquinaRepository.existsByCodigo("MAQ-001")).thenReturn(true);
+
+        assertThatThrownBy(() -> maquinaService.save(new MaquinaRequest("Torno CNC", null, null)))
+                .isInstanceOf(IdentificadorDuplicadoException.class)
+                .hasMessageContaining("MAQ-001");
+
+        verify(maquinaRepository, never()).save(any(Maquina.class));
+    }
+
+    @Test
+    void atualizacaoAlteraDadosSemSobrescreverStatusAtual() {
+        Maquina maquina = Maquina.builder()
+                .id(1L)
+                .codigo("MAQ-001")
+                .nome("Nome antigo")
+                .descricao("Descrição antiga")
+                .status(STATUS_MAQUINA.EM_MANUTENCAO)
+                .urlFoto("https://example.test/antiga.jpg")
+                .build();
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.save(maquina)).thenReturn(maquina);
+
+        var resultado = maquinaService.update(
+                new MaquinaRequest("Torno CNC", "Descrição nova", "https://example.test/nova.jpg"),
+                1L);
+
+        assertThat(resultado.nome()).isEqualTo("Torno CNC");
+        assertThat(resultado.descricao()).isEqualTo("Descrição nova");
+        assertThat(resultado.urlFoto()).isEqualTo("https://example.test/nova.jpg");
+        assertThat(resultado.status()).isEqualTo(STATUS_MAQUINA.EM_MANUTENCAO);
+    }
+
+    @Test
+    void atualizacaoDeMaquinaInexistenteRetornaNotFound() {
+        when(maquinaRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> maquinaService.update(new MaquinaRequest("Torno CNC", null, null), 999L))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("Máquina não encontrada");
+
+        verify(maquinaRepository, never()).save(any(Maquina.class));
     }
 
     @Test
