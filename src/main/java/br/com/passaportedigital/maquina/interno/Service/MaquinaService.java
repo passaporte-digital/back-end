@@ -14,6 +14,7 @@ import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.shared.storage.ArmazenamentoImagemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -42,6 +43,7 @@ public class MaquinaService implements MaquinaContract {
      * @param request dados da máquina que será cadastrada
      * @return dados da máquina cadastrada
      */
+    @Transactional
     public MaquinaResponse save(MaquinaRequest request) {
 
 
@@ -71,6 +73,7 @@ public class MaquinaService implements MaquinaContract {
      *
      * @return lista de máquinas convertidas para MaquinaResponse
      */
+    @Transactional(readOnly = true)
     public List<MaquinaResponse> findALl() {
 
 
@@ -87,6 +90,7 @@ public class MaquinaService implements MaquinaContract {
      * @return dados da máquina encontrada
      * @throws NotFoundException caso não exista uma máquina com o ID informado
      */
+    @Transactional(readOnly = true)
     public MaquinaResponse findById(Long id) {
 
         Maquina maquina = maquinaRepository.findById(id)
@@ -104,6 +108,7 @@ public class MaquinaService implements MaquinaContract {
      * @return dados da máquina após a atualização
      * @throws NotFoundException caso não exista uma máquina com o ID informado
      */
+    @Transactional
     public MaquinaResponse update(MaquinaRequest request, Long id) {
 
 
@@ -135,36 +140,42 @@ public class MaquinaService implements MaquinaContract {
     // --- Implementação do MaquinaContract (Contrato Público entre módulos) ---
 
 
+    @Transactional(readOnly = true)
     @Override
     public long countEmManutencao() {
         return maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO);
     }
 
 
+    @Transactional(readOnly = true)
     @Override
     public long countOperando() {
         return maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO);
     }
 
 
+    @Transactional(readOnly = true)
     @Override
     public long countParadas() {
         return maquinaRepository.countByStatus(STATUS_MAQUINA.PARADA);
     }
 
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<MaquinaResponse> findPublicById(Long id) {
         return maquinaRepository.findById(id).map(maquinaMapper::toResponse);
     }
 
 
+    @Transactional(readOnly = true)
     @Override
     public boolean existsById(Long id) {
         return maquinaRepository.existsById(id);
     }
 
 
+    @Transactional
     @Override
     public void atualizarStatus(Long id, STATUS_MAQUINA status) {
         if (status == null) {

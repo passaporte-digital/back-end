@@ -1,6 +1,8 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
+import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
+import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.request.RegistrarSolicitacaoRequest;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
@@ -18,6 +20,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/solicitacoes")
@@ -27,6 +30,7 @@ import java.util.List;
 public class SolicitacoesController {
 
     private final SolicitacaoService solicitacaoService;
+    private final AtendimentoContract atendimentoContract;
 
     @PostMapping
     @PreAuthorize("hasRole('ALUNO')")
@@ -46,7 +50,7 @@ public class SolicitacoesController {
                 request.prioridade()
         );
 
-        return solicitacaoService.toResponse(solicitacao);
+        return solicitacaoService.toResponse(solicitacao, null);
     }
 
     @PatchMapping("/{id}/encaminhar")
@@ -57,17 +61,14 @@ public class SolicitacoesController {
             @RequestParam PRIORIDADE prioridade) {
 
         var solicitacao = solicitacaoService.encaminharSolicitacao(id, prioridade);
-        return solicitacaoService.toResponse(solicitacao);
+        return toResponseComResponsavel(solicitacao);
     }
 
     @GetMapping
     @PreAuthorize("hasRole('PROFESSOR')")
     @Operation(summary = "Listar todas as solicitações", description = "Retorna todas as solicitações cadastradas.")
     public List<SolicitacaoResponse> listarTodas() {
-        return solicitacaoService.listarTodas()
-                .stream()
-                .map(solicitacaoService::toResponse)
-                .toList();
+        return toResponses(solicitacaoService.listarTodas());
     }
 
     @GetMapping("/minhas")
@@ -77,11 +78,7 @@ public class SolicitacoesController {
             @AuthenticationPrincipal Jwt jwt) {
 
         Long solicitanteId = Long.valueOf(jwt.getSubject());
-
-        return solicitacaoService.listarPorSolicitante(solicitanteId)
-                .stream()
-                .map(solicitacaoService::toResponse)
-                .toList();
+        return toResponses(solicitacaoService.listarPorSolicitante(solicitanteId));
     }
 
     @PatchMapping("/{id}/cancelar")
@@ -98,6 +95,28 @@ public class SolicitacoesController {
 
         var solicitacao = solicitacaoService.cancelarSolicitacao(id, usuarioId, isProfessor);
 
-        return solicitacaoService.toResponse(solicitacao);
+        return toResponseComResponsavel(solicitacao);
+    }
+
+    private SolicitacaoResponse toResponseComResponsavel(Solicitacao solicitacao) {
+        String nomeResponsavel = atendimentoContract
+                .findNomeResponsavelMaisRecentePorSolicitacaoId(solicitacao.getId())
+                .orElse(null);
+        return solicitacaoService.toResponse(solicitacao, nomeResponsavel);
+    }
+
+    private List<SolicitacaoResponse> toResponses(List<Solicitacao> solicitacoes) {
+        if (solicitacoes.isEmpty()) {
+            return List.of();
+        }
+        List<Long> ids = solicitacoes.stream()
+                .map(Solicitacao::getId)
+                .toList();
+        Map<Long, String> responsaveisPorSolicitacao = atendimentoContract
+                .findNomesResponsaveisMaisRecentesPorSolicitacaoIds(ids);
+
+        return solicitacoes.stream()
+                .map(s -> solicitacaoService.toResponse(s, responsaveisPorSolicitacao.get(s.getId())))
+                .toList();
     }
 }

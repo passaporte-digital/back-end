@@ -1,22 +1,20 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
+import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
 import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
 import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
-import br.com.passaportedigital.solicitacao.interno.mapper.SolicitacaoMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -35,8 +33,6 @@ class SolicitacaoServiceTest {
     @Mock SolicitacaoRepository solicitacaoRepository;
     @Mock MaquinaContract maquinaContract;
     @Mock IdentityContract identityContract;
-    @Mock AtendimentoContract atendimentoContract;
-    @Spy SolicitacaoMapper solicitacaoMapper = new SolicitacaoMapper();
 
     @InjectMocks SolicitacaoService solicitacaoService;
 
@@ -65,30 +61,33 @@ class SolicitacaoServiceTest {
     }
 
     @Test
-    void toResponsePreencheResponsavelQuandoAtendimentoExiste() {
+    void toResponsePreencheResponsavelQuandoInformado() {
         Solicitacao solicitacao = solicitacaoCompleta();
-        when(atendimentoContract.findNomeResponsavelMaisRecentePorSolicitacaoId(1L))
-                .thenReturn(Optional.of("Prof. Carlos"));
 
-        SolicitacaoResponse response = solicitacaoService.toResponse(solicitacao);
+        SolicitacaoResponse response = solicitacaoService.toResponse(solicitacao, "Prof. Carlos");
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.numero()).isEqualTo("SOL-2026-0001");
         assertThat(response.nomeResponsavel()).isEqualTo("Prof. Carlos");
-        verify(atendimentoContract).findNomeResponsavelMaisRecentePorSolicitacaoId(1L);
     }
 
     @Test
-    void toResponseDeixaResponsavelNuloQuandoNaoHaAtendimento() {
+    void toResponseDeixaResponsavelNuloQuandoNaoInformado() {
         Solicitacao solicitacao = solicitacaoCompleta();
-        when(atendimentoContract.findNomeResponsavelMaisRecentePorSolicitacaoId(1L))
-                .thenReturn(Optional.empty());
 
         SolicitacaoResponse response = solicitacaoService.toResponse(solicitacao);
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.nomeResponsavel()).isNull();
-        verify(atendimentoContract).findNomeResponsavelMaisRecentePorSolicitacaoId(1L);
+    }
+
+    @Test
+    void registrarRejeitaCategoriaTecnicaNulaComInvalidDataException() {
+        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, null, "Falha", PRIORIDADE.MEDIA))
+                .isInstanceOf(InvalidDataException.class)
+                .hasMessageContaining("Categoria técnica é obrigatória");
+
+        verify(solicitacaoRepository, never()).save(any());
     }
 
     @Test

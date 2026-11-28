@@ -1,6 +1,5 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
-import br.com.passaportedigital.shared.exception.ArmazenamentoException;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
@@ -25,6 +24,7 @@ import java.util.List;
  * Regras dos anexos (fotos) de uma solicitação.
  * Aluno só mexe nas próprias solicitações; professor pode consultar qualquer uma.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AnexoSolicitacaoService {
@@ -68,6 +68,7 @@ public class AnexoSolicitacaoService {
         return AnexoResponse.from(anexo);
     }
 
+    @Transactional(readOnly = true)
     public List<AnexoResponse> listar(Long solicitacaoId, Long usuarioId, boolean professor) {
         Solicitacao solicitacao = buscarSolicitacao(solicitacaoId);
 
@@ -104,7 +105,8 @@ public class AnexoSolicitacaoService {
         try {
             armazenamento.remover(arquivo.publicId());
         } catch (RuntimeException falhaAoRemover) {
-            throw new ArmazenamentoException("Erro ao remover Anexo de iamgem:" + solicitacaoId);
+            log.error("Erro ao remover anexo de imagem órfão no Cloudinary (solicitacaoId={}, publicId={})",
+                    solicitacaoId, arquivo.publicId(), falhaAoRemover);
         }
     }
 }
