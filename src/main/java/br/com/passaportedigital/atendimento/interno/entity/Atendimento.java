@@ -22,7 +22,7 @@ public class Atendimento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "solicitacao_id", nullable = false)
+    @Column(name = "solicitacao_id", nullable = false, unique = true)
     private Long solicitacaoId;
 
     @Column(name = "professor_id", nullable = false)
