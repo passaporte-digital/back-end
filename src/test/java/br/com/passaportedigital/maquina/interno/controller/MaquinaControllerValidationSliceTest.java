@@ -1,6 +1,6 @@
 package br.com.passaportedigital.maquina.interno.controller;
 
-import br.com.passaportedigital.maquina.interno.Service.MaquinaService;
+import br.com.passaportedigital.maquina.interno.service.MaquinaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

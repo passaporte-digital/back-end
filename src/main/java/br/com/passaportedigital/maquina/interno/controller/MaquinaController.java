@@ -1,6 +1,6 @@
 package br.com.passaportedigital.maquina.interno.controller;
 
-import br.com.passaportedigital.maquina.interno.Service.MaquinaService;
+import br.com.passaportedigital.maquina.interno.service.MaquinaService;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import br.com.passaportedigital.maquina.publico.dto.response.UploadResponse;
@@ -54,7 +54,7 @@ public class MaquinaController {
     @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso")
     public ResponseEntity<List<MaquinaResponse>> findAll() {
 
-        return ResponseEntity.ok(maquinaService.findALl());
+        return ResponseEntity.ok(maquinaService.findAll());
     }
 
     @GetMapping("/{id}")

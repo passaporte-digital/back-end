@@ -1,6 +1,6 @@
-package br.com.passaportedigital.maquina.interno.Service;
+package br.com.passaportedigital.maquina.interno.service;
 
-import br.com.passaportedigital.maquina.interno.Mapper.MaquinaMapper;
+import br.com.passaportedigital.maquina.interno.mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
@@ -9,13 +9,16 @@ import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.shared.storage.ArmazenamentoImagemService;
+import br.com.passaportedigital.shared.storage.ArquivoArmazenado;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -128,5 +131,46 @@ class MaquinaServiceTest {
 
         assertThat(maquinaService.countParadas()).isEqualTo(2L);
         verify(maquinaRepository).countByStatus(STATUS_MAQUINA.PARADA);
+    }
+
+    @Test
+    void consultasEContadoresRetornamDadosMapeados() {
+        Maquina maquina = Maquina.builder()
+                .id(1L)
+                .codigo("MAQ-001")
+                .nome("Torno CNC")
+                .status(STATUS_MAQUINA.OPERANDO)
+                .build();
+        when(maquinaRepository.findAll()).thenReturn(List.of(maquina));
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.existsById(1L)).thenReturn(true);
+        when(maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO)).thenReturn(3L);
+        when(maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO)).thenReturn(7L);
+
+        assertThat(maquinaService.findAll()).hasSize(1);
+        assertThat(maquinaService.findById(1L).codigo()).isEqualTo("MAQ-001");
+        assertThat(maquinaService.findPublicById(1L)).isPresent();
+        assertThat(maquinaService.existsById(1L)).isTrue();
+        assertThat(maquinaService.countEmManutencao()).isEqualTo(3L);
+        assertThat(maquinaService.countOperando()).isEqualTo(7L);
+    }
+
+    @Test
+    void findByIdInexistenteLancaNotFound() {
+        when(maquinaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> maquinaService.findById(99L))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void uploadImagemDelegaParaArmazenamentoNaPastaMaquinas() {
+        MockMultipartFile arquivo = new MockMultipartFile("arquivo", "foto.jpg", "image/jpeg", new byte[]{1, 2, 3});
+        when(armazenamentoImagem.salvar(arquivo, "maquinas"))
+                .thenReturn(new ArquivoArmazenado("https://cdn.exemplo/maq.jpg", "passaporte/maq", 3));
+
+        String url = maquinaService.uploadImagem(arquivo);
+
+        assertThat(url).isEqualTo("https://cdn.exemplo/maq.jpg");
     }
 }
