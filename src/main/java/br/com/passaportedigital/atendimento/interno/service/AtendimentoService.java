@@ -22,6 +22,7 @@ import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,10 +64,19 @@ public class AtendimentoService implements AtendimentoContract {
             throw new ConflictException("Não é possível criar atendimento para uma solicitação cancelada");
         }
 
-        atendimento = atendimentoRepository.save(atendimento);
-        sincronizarSolicitacaoEMaquina(atendimento, solicitacao);
 
-        return atendimentoMapper.toResponse(atendimento);
+        Atendimento salvo;
+        try {
+            salvo = atendimentoRepository.save(atendimento);
+        } catch (DataIntegrityViolationException e) {
+            // A pré-checagem (existsBy) pode ser burlada por requisições simultâneas;
+            // a constraint de unicidade em solicitacao_id garante a regra de negócio.
+            throw new ConflictException("Já existe um atendimento para esta solicitação");
+        }
+        sincronizarSolicitacaoEMaquina(salvo, solicitacao);
+
+
+        return atendimentoMapper.toResponse(salvo);
     }
 
     @Transactional
@@ -84,7 +94,13 @@ public class AtendimentoService implements AtendimentoContract {
                 })
                 .orElseGet(() -> atendimentoMapper.encaminhar(request, professorId, LocalDateTime.now()));
 
-        Atendimento salvo = atendimentoRepository.save(atendimento);
+
+        Atendimento salvo;
+        try {
+            salvo = atendimentoRepository.save(atendimento);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException("Já existe um atendimento para esta solicitação");
+        }
         maquinaContract.atualizarStatus(solicitacao.maquinaId(), salvo.getStatusMaquina());
         return atendimentoMapper.toResponse(salvo);
     }

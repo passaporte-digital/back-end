@@ -25,6 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -81,6 +82,24 @@ class AtendimentoServiceTest {
         verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
+    }
+
+    @Test
+    void criarRejeitaAtendimentoQuandoConstraintDeUnicidadeEViolada() {
+        autorizarProfessor();
+        when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(false);
+        when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
+        when(atendimentoRepository.save(any(Atendimento.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate key"));
+
+
+        assertThatThrownBy(() -> atendimentoService.criar(
+                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Já existe um atendimento para esta solicitação");
+
+
+        verify(maquinaContract, never()).atualizarStatus(any(), any());
     }
 
     @Test
