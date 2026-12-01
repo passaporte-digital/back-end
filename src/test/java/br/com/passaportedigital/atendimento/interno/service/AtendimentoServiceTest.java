@@ -193,6 +193,34 @@ class AtendimentoServiceTest {
     }
 
     @Test
+    void atualizarRejeitaReabrirConcluidoComMaquinaOperando() {
+        Atendimento atendimento = Atendimento.builder()
+                .id(3L)
+                .solicitacaoId(SOLICITACAO_ID)
+                .professorId(PROFESSOR_ID)
+                .dataInicio(LocalDateTime.now().minusDays(1))
+                .dataFim(LocalDateTime.now().minusHours(1))
+                .nomeResponsavel("Responsável")
+                .prioridade(PRIORIDADE.ALTA)
+                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
+                .status(STATUS_ATENDIMENTO.CONCLUIDO)
+                .parecerTecnico("Parecer anterior")
+                .acoesPreventivas("Prevenção anterior")
+                .acoesCorretivas("Correção anterior")
+                .statusMaquina(STATUS_MAQUINA.OPERANDO)
+                .build();
+        when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
+
+        assertThatThrownBy(() -> atendimentoService.atualizar(
+                3L, request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("só pode ser reaberto se a máquina não estiver operando");
+
+        verify(atendimentoRepository, never()).save(any(Atendimento.class));
+        verify(maquinaContract, never()).atualizarStatus(any(), any());
+    }
+
+    @Test
     void criarRejeitaConclusaoSemDataFimQuandoMaquinaEstaOperando() {
         autorizarProfessor();
 
