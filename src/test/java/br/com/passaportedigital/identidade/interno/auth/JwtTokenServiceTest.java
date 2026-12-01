@@ -40,7 +40,7 @@ class JwtTokenServiceTest {
         assertThat(resposta.tokenType()).isEqualTo("Bearer");
         assertThat(resposta.expiresIn()).isEqualTo(1800L);
         assertThat(jwt.getSubject()).isEqualTo("42");
-        assertThat(jwt.getIssuer().toString()).isEqualTo("passaporte-digital-test");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("passaporte-digital-test");
         assertThat(jwt.getClaimAsString("email")).isEqualTo("maria@exemplo.com");
         assertThat(jwt.getClaimAsStringList("roles")).containsExactly("PROFESSOR");
     }
