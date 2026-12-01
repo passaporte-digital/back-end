@@ -1,7 +1,7 @@
-package br.com.passaportedigital.maquina.interno.Service;
+package br.com.passaportedigital.maquina.interno.service;
 
 
-import br.com.passaportedigital.maquina.interno.Mapper.MaquinaMapper;
+import br.com.passaportedigital.maquina.interno.mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
@@ -74,7 +74,7 @@ public class MaquinaService implements MaquinaContract {
      * @return lista de máquinas convertidas para MaquinaResponse
      */
     @Transactional(readOnly = true)
-    public List<MaquinaResponse> findALl() {
+    public List<MaquinaResponse> findAll() {
 
 
         return maquinaRepository.findAll().stream()
@@ -115,7 +115,7 @@ public class MaquinaService implements MaquinaContract {
         Maquina maquina = maquinaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
-        maquinaMapper.EntityUpdate(request, maquina);
+        maquinaMapper.updateEntity(request, maquina);
 
 
         Maquina maquinaSalvo = maquinaRepository.save(maquina);

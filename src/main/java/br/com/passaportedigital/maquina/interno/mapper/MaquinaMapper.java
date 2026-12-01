@@ -1,4 +1,4 @@
-package br.com.passaportedigital.maquina.interno.Mapper;
+package br.com.passaportedigital.maquina.interno.mapper;
 
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
@@ -55,7 +55,7 @@ public class MaquinaMapper {
      * @param request dados de entrada com as atualizações
      * @param maquina entidade que será atualizada
      */
-    public void EntityUpdate(MaquinaRequest request, Maquina maquina) {
+    public void updateEntity(MaquinaRequest request, Maquina maquina) {
         maquina.setNome(request.nome());
         maquina.setDescricao(request.descricao());
         maquina.setUrlFoto(request.urlFoto());
