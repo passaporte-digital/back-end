@@ -186,8 +186,8 @@ public class MaquinaService implements MaquinaContract {
         Maquina maquina = maquinaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
-        if (status == STATUS_MAQUINA.EM_MANUTENCAO
-                && maquina.getStatus() != STATUS_MAQUINA.EM_MANUTENCAO) {
+        if (status == StatusMaquina.EM_MANUTENCAO
+                && maquina.getStatus() != StatusMaquina.EM_MANUTENCAO) {
             maquina.setUltimaManutencaoEm(LocalDateTime.now());
         }
 
