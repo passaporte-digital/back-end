@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.util.List;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,6 +52,7 @@ class MaquinaServiceTest {
 
         assertThat(resultado.codigo()).isEqualTo("MAQ-001");
         assertThat(resultado.status()).isEqualTo(StatusMaquina.OPERANDO);
+        assertThat(resultado.ultimaManutencaoEm()).isNull();
     }
 
     @Test
@@ -97,6 +99,67 @@ class MaquinaServiceTest {
                 .hasMessageContaining("Máquina não encontrada");
 
         verify(maquinaRepository, never()).save(any(Maquina.class));
+    }
+
+    @Test
+    void atualizarStatusRegistraDataEHoraAoEntrarEmManutencao() {
+        Maquina maquina = Maquina.builder()
+                .id(1L)
+                .codigo("MAQ-001")
+                .nome("Torno CNC")
+                .status(StatusMaquina.OPERANDO)
+                .build();
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.save(maquina)).thenReturn(maquina);
+
+        LocalDateTime antesDaMudanca = LocalDateTime.now();
+        maquinaService.atualizarStatus(1L, StatusMaquina.EM_MANUTENCAO);
+        LocalDateTime depoisDaMudanca = LocalDateTime.now();
+
+        assertThat(maquina.getStatus()).isEqualTo(StatusMaquina.EM_MANUTENCAO);
+        assertThat(maquina.getUltimaManutencaoEm())
+                .isNotNull()
+                .isBetween(antesDaMudanca, depoisDaMudanca);
+        verify(maquinaRepository).save(maquina);
+    }
+
+    @Test
+    void atualizarStatusNaoRenovaDataEnquantoContinuaEmManutencao() {
+        LocalDateTime ultimaManutencao = LocalDateTime.of(2026, 11, 20, 10, 30);
+        Maquina maquina = Maquina.builder()
+                .id(1L)
+                .codigo("MAQ-001")
+                .nome("Torno CNC")
+                .status(StatusMaquina.EM_MANUTENCAO)
+                .ultimaManutencaoEm(ultimaManutencao)
+                .build();
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.save(maquina)).thenReturn(maquina);
+
+        maquinaService.atualizarStatus(1L, StatusMaquina.EM_MANUTENCAO);
+
+        assertThat(maquina.getUltimaManutencaoEm()).isEqualTo(ultimaManutencao);
+        verify(maquinaRepository).save(maquina);
+    }
+
+    @Test
+    void atualizarStatusPreservaDataDaManutencaoAoSairDela() {
+        LocalDateTime ultimaManutencao = LocalDateTime.of(2026, 11, 20, 10, 30);
+        Maquina maquina = Maquina.builder()
+                .id(1L)
+                .codigo("MAQ-001")
+                .nome("Torno CNC")
+                .status(StatusMaquina.EM_MANUTENCAO)
+                .ultimaManutencaoEm(ultimaManutencao)
+                .build();
+        when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.save(maquina)).thenReturn(maquina);
+
+        maquinaService.atualizarStatus(1L, StatusMaquina.OPERANDO);
+
+        assertThat(maquina.getStatus()).isEqualTo(StatusMaquina.OPERANDO);
+        assertThat(maquina.getUltimaManutencaoEm()).isEqualTo(ultimaManutencao);
+        verify(maquinaRepository).save(maquina);
     }
 
     @Test
