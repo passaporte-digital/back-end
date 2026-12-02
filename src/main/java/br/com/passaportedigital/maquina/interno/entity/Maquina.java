@@ -5,6 +5,8 @@ import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 /**
  * Entidade que representa uma máquina registrada no sistema.
  * Cada máquina possui identificador único, código, nome, descrição,
@@ -61,5 +63,8 @@ public class Maquina {
      */
     @Column(name = "url_foto", length = 500)
     private String urlFoto;
+
+    @Column(name = "ultima_manutencao_em")
+    private LocalDateTime ultimaManutencaoEm;
 
 }
