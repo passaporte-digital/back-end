@@ -3,8 +3,8 @@ package br.com.passaportedigital.dashboard.interno.service;
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.dashboard.publico.dto.response.DashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.response.MaquinasDashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacoesDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.MaquinaDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacaoDashboardDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
 import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
@@ -27,14 +27,14 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public DashboardDto obterDadosDashboard() {
-        SolicitacoesDashboardDto solicitacoes = new SolicitacoesDashboardDto(
+        SolicitacaoDashboardDto solicitacoes = new SolicitacaoDashboardDto(
                 solicitacaoContract.countTotal(),
                 solicitacaoContract.countEmAnalise(),
                 solicitacaoContract.countEmManutencao(),
                 solicitacaoContract.countConcluidas()
         );
 
-        MaquinasDashboardDto maquinas = new MaquinasDashboardDto(
+        MaquinaDashboardDto maquinas = new MaquinaDashboardDto(
                 maquinaContract.countEmManutencao(),
                 maquinaContract.countOperando(),
                 maquinaContract.countParadas()

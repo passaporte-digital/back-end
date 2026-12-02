@@ -19,17 +19,16 @@ Disponibilizar os recursos necessários para registrar usuários, máquinas, sol
 
 ## Domínios do sistema
 
-A estrutura do código está organizada por áreas funcionais:
+A estrutura do código está organizada nestes módulos:
 
-| Módulo | Responsabilidade no domínio |
+| Módulo | Responsabilidade |
 |---|---|
-| `Usuario` | Cadastro, consulta e atualização de usuários. |
-| `Perfil` | Representação dos perfis de acesso. |
-| `Maquina` | Identificação e informações das máquinas e equipamentos. |
-| `Solicitacao` | Registro do chamado, máquina relacionada, solicitante, prioridade e status. |
-| `AnexoSolicitacao` | Associação de arquivos de evidência às solicitações. |
-| `Atendimento` | Registro das informações do atendimento realizado. |
-| `ParecerTecnico` | Registro do parecer técnico e das ações corretivas e preventivas. |
+| `identidade` | Autenticação, usuários, perfis e segurança. |
+| `maquina` | Cadastro, consulta e atualização de máquinas. |
+| `solicitacao` | Solicitações e seus anexos. |
+| `atendimento` | Encaminhamento e registro do serviço, incluindo parecer técnico e ações corretivas e preventivas. |
+| `dashboard` | Indicadores consolidados para consulta. |
+| `shared` | Configurações e componentes usados por mais de um módulo. |
 
 A documentação funcional prevê os perfis `ALUNO` e `PROFESSOR`, além de fluxos de análise, encaminhamento, atendimento e encerramento de solicitações. A disponibilidade de cada operação depende dos controllers e serviços implementados na branch atual.
 
@@ -48,7 +47,7 @@ As dependências abaixo foram identificadas no `pom.xml` do projeto enviado:
 - **Springdoc OpenAPI 3.1.0** — documentação dos endpoints.
 - **Maven Wrapper** — execução do Maven com a versão configurada pelo projeto.
 
-O `pom.xml` precisa conter o driver `org.postgresql:postgresql` para que o Spring Boot consiga abrir a conexão JDBC com PostgreSQL. Exemplo de dependência Maven (mantenha a versão gerenciada pelo Spring Boot quando aplicável):
+O `pom.xml` já inclui o driver `org.postgresql:postgresql` em escopo de execução, necessário para a conexão JDBC com PostgreSQL.
 
 ```xml
 <dependency>
@@ -119,6 +118,8 @@ O `pom.xml` fica na raiz do repositório. O código é organizado por domínio, 
 back-end/
 ├── pom.xml
 ├── README.md
+├── docs/
+│   └── relatorios/              # relatórios e documentos permanentes do projeto
 └── src/
     ├── main/
     │   ├── java/br/com/passaportedigital/
@@ -126,7 +127,9 @@ back-end/
     │   │   │   ├── interno/       # controllers, entidades, repositórios, serviços e mappers
     │   │   │   └── publico/
     │   │   │       ├── enums/
-    │   │   │       └── dto/request e dto/response
+    │   │   │       └── dto/
+    │   │   │           ├── request/
+    │   │   │           └── response/
     │   │   ├── dashboard/
     │   │   │   ├── interno/
     │   │   │   └── publico/dto/response
@@ -147,6 +150,13 @@ back-end/
 
 Em cada módulo, os contratos ficam em `publico`. DTOs de entrada e saída ficam, respectivamente, em `publico/dto/request` e `publico/dto/response`; enums ficam em `publico/enums`. Módulos sem determinado tipo de contrato não precisam criar a pasta correspondente.
 
+## Relatórios do projeto
+
+Os relatórios permanentes estão versionados em [`docs/relatorios`](docs/relatorios/):
+
+- [Plano de execução dos testes da API](docs/relatorios/Plano_Execucao_Testes_API.xlsx)
+- [Relatório de não conformidades da análise técnica](docs/relatorios/Relatorio_Nao_Conformidades_Analise_Tecnica.docx)
+
 ## Como executar
 
 ### Pré-requisitos
@@ -161,8 +171,8 @@ Em cada módulo, os contratos ficam em `publico`. DTOs de entrada e saída ficam
 Use a URL do repositório disponibilizada pela organização:
 
 ```bash
-git clone <URL_DO_REPOSITORIO_BACK_END>
-cd <diretorio-clonado>
+git clone <URL_DO_REPOSITORIO_BACK_END> back-end
+cd back-end
 ```
 
 O `pom.xml` está na raiz do repositório clonado.

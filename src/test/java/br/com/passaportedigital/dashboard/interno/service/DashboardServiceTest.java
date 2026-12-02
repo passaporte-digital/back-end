@@ -3,8 +3,8 @@ package br.com.passaportedigital.dashboard.interno.service;
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.dashboard.publico.dto.response.DashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.response.MaquinasDashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacoesDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.MaquinaDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacaoDashboardDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
@@ -53,8 +53,8 @@ class DashboardServiceTest {
         DashboardDto resultado = dashboardService.obterDadosDashboard();
 
         assertThat(resultado).isEqualTo(new DashboardDto(
-                new SolicitacoesDashboardDto(12, 4, 5, 3),
-                new MaquinasDashboardDto(2, 7, 1),
+                new SolicitacaoDashboardDto(12, 4, 5, 3),
+                new MaquinaDashboardDto(2, 7, 1),
                 solicitacoesMensais,
                 atendimentosPorCategoria
         ));
@@ -76,8 +76,8 @@ class DashboardServiceTest {
 
         DashboardDto resultado = dashboardService.obterDadosDashboard();
 
-        assertThat(resultado.solicitacoes()).isEqualTo(new SolicitacoesDashboardDto(0, 0, 0, 0));
-        assertThat(resultado.maquinas()).isEqualTo(new MaquinasDashboardDto(0, 0, 0));
+        assertThat(resultado.solicitacoes()).isEqualTo(new SolicitacaoDashboardDto(0, 0, 0, 0));
+        assertThat(resultado.maquinas()).isEqualTo(new MaquinaDashboardDto(0, 0, 0));
         assertThat(resultado.solicitacoesMensais()).isEmpty();
         assertThat(resultado.atendimentosPorCategoria()).isEmpty();
     }

@@ -9,10 +9,10 @@ import java.util.List;
 @Schema(description = "Dados consolidados do Dashboard para visão gerencial")
 public record DashboardDto(
         @Schema(description = "Métricas consolidadas de solicitações")
-        SolicitacoesDashboardDto solicitacoes,
+        SolicitacaoDashboardDto solicitacoes,
 
         @Schema(description = "Métricas consolidadas de máquinas")
-        MaquinasDashboardDto maquinas,
+        MaquinaDashboardDto maquinas,
 
         @Schema(description = "Série temporal de solicitações por mês para gráfico")
         List<SolicitacaoMensalDto> solicitacoesMensais,
