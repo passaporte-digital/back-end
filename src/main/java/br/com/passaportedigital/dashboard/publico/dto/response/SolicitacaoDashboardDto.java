@@ -3,7 +3,7 @@ package br.com.passaportedigital.dashboard.publico.dto.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Métricas agregadas sobre o status das solicitações")
-public record SolicitacoesDashboardDto(
+public record SolicitacaoDashboardDto(
         @Schema(description = "Total geral de solicitações", example = "50")
         long total,
 

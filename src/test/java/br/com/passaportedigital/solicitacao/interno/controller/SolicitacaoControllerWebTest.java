@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class SolicitacoesControllerWebTest extends AbstractControllerWebTest {
+class SolicitacaoControllerWebTest extends AbstractControllerWebTest {
 
     @Test
     void deveExecutarFluxosDeSolicitacoes() throws Exception {

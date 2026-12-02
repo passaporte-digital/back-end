@@ -27,7 +27,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "Solicitações", description = "Abertura, acompanhamento e gerenciamento de solicitações de manutenção")
 @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH)
-public class SolicitacoesController {
+public class SolicitacaoController {
 
     private final SolicitacaoService solicitacaoService;
     private final AtendimentoContract atendimentoContract;
