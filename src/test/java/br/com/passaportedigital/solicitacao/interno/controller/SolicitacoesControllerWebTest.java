@@ -3,10 +3,10 @@ package br.com.passaportedigital.solicitacao.interno.controller;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import br.com.passaportedigital.support.AbstractControllerWebTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -33,8 +33,8 @@ class SolicitacoesControllerWebTest extends AbstractControllerWebTest {
     void deveExecutarFluxosDeSolicitacoes() throws Exception {
         Solicitacao s = solicitacao();
         SolicitacaoResponse response = SolicitacaoResponse.from(s);
-        when(solicitacaoService.registrar(eq(7L), eq(1L), eq(CATEGORIA_TECNICA.MECANICA), eq("Ruído no eixo"), eq(PRIORIDADE.MEDIA))).thenReturn(s);
-        when(solicitacaoService.encaminharSolicitacao(1L, PRIORIDADE.ALTA)).thenReturn(s);
+        when(solicitacaoService.registrar(eq(7L), eq(1L), eq(CategoriaTecnica.MECANICA), eq("Ruído no eixo"), eq(Prioridade.MEDIA))).thenReturn(s);
+        when(solicitacaoService.encaminharSolicitacao(1L, Prioridade.ALTA)).thenReturn(s);
         when(solicitacaoService.listarTodas()).thenReturn(List.of(s));
         when(solicitacaoService.listarPorSolicitante(7L)).thenReturn(List.of(s));
         when(atendimentoService.findNomeResponsavelMaisRecentePorSolicitacaoId(1L)).thenReturn(Optional.empty());
@@ -56,7 +56,7 @@ class SolicitacoesControllerWebTest extends AbstractControllerWebTest {
     @Test
     void deveCancelarSolicitacaoPeloEndpointHttpComoAlunoDono() throws Exception {
         Solicitacao s = solicitacao();
-        s.setStatus(STATUS_SOLICITACAO.CANCELADO);
+        s.setStatus(StatusSolicitacao.CANCELADO);
         SolicitacaoResponse response = SolicitacaoResponse.from(s);
         when(solicitacaoService.cancelarSolicitacao(1L, 7L, false)).thenReturn(s);
         when(atendimentoService.findNomeResponsavelMaisRecentePorSolicitacaoId(1L)).thenReturn(Optional.empty());
@@ -102,7 +102,7 @@ class SolicitacoesControllerWebTest extends AbstractControllerWebTest {
 
     private static Solicitacao solicitacao() {
         return Solicitacao.builder().id(1L).numero("SOL-2026-0001").solicitanteId(7L).maquinaId(1L)
-                .tipo(CATEGORIA_TECNICA.MECANICA).descricao("Ruído no eixo").prioridade(PRIORIDADE.MEDIA)
-                .status(STATUS_SOLICITACAO.EM_ANALISE).criadoEm(LocalDateTime.now()).build();
+                .tipo(CategoriaTecnica.MECANICA).descricao("Ruído no eixo").prioridade(Prioridade.MEDIA)
+                .status(StatusSolicitacao.EM_ANALISE).criadoEm(LocalDateTime.now()).build();
     }
 }

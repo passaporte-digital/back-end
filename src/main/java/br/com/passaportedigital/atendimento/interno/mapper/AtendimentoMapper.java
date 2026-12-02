@@ -1,11 +1,11 @@
 package br.com.passaportedigital.atendimento.interno.mapper;
 
 import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -22,11 +22,11 @@ public class AtendimentoMapper {
                 .nomeResponsavel(request.nomeResponsavel().trim())
                 .prioridade(request.prioridade())
                 .categoriaTecnica(request.categoriaTecnica())
-                .status(STATUS_ATENDIMENTO.EM_ANDAMENTO)
+                .status(StatusAtendimento.EM_ANDAMENTO)
                 .parecerTecnico("Aguardando avaliação técnica")
                 .acoesPreventivas("A definir após avaliação técnica")
                 .acoesCorretivas("A definir após avaliação técnica")
-                .statusMaquina(STATUS_MAQUINA.EM_MANUTENCAO)
+                .statusMaquina(StatusMaquina.EM_MANUTENCAO)
                 .build();
     }
 

@@ -3,9 +3,9 @@ package br.com.passaportedigital.solicitacao.interno.controller;
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.request.RegistrarSolicitacaoRequest;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.dto.request.RegistrarSolicitacaoRequest;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import br.com.passaportedigital.solicitacao.interno.service.SolicitacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -58,7 +58,7 @@ public class SolicitacoesController {
     @Operation(summary = "Encaminhar solicitação", description = "Altera a prioridade e define status para EM_MANUTENCAO.")
     public SolicitacaoResponse encaminhar(
             @PathVariable Long id,
-            @RequestParam PRIORIDADE prioridade) {
+            @RequestParam Prioridade prioridade) {
 
         var solicitacao = solicitacaoService.encaminharSolicitacao(id, prioridade);
         return toResponseComResponsavel(solicitacao);

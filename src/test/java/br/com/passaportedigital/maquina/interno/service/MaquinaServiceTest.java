@@ -4,7 +4,7 @@ import br.com.passaportedigital.maquina.interno.mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
@@ -50,7 +50,7 @@ class MaquinaServiceTest {
         var resultado = maquinaService.save(new MaquinaRequest("Torno CNC", "", null));
 
         assertThat(resultado.codigo()).isEqualTo("MAQ-001");
-        assertThat(resultado.status()).isEqualTo(STATUS_MAQUINA.OPERANDO);
+        assertThat(resultado.status()).isEqualTo(StatusMaquina.OPERANDO);
     }
 
     @Test
@@ -72,7 +72,7 @@ class MaquinaServiceTest {
                 .codigo("MAQ-001")
                 .nome("Nome antigo")
                 .descricao("Descrição antiga")
-                .status(STATUS_MAQUINA.EM_MANUTENCAO)
+                .status(StatusMaquina.EM_MANUTENCAO)
                 .urlFoto("https://example.test/antiga.jpg")
                 .build();
         when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
@@ -85,7 +85,7 @@ class MaquinaServiceTest {
         assertThat(resultado.nome()).isEqualTo("Torno CNC");
         assertThat(resultado.descricao()).isEqualTo("Descrição nova");
         assertThat(resultado.urlFoto()).isEqualTo("https://example.test/nova.jpg");
-        assertThat(resultado.status()).isEqualTo(STATUS_MAQUINA.EM_MANUTENCAO);
+        assertThat(resultado.status()).isEqualTo(StatusMaquina.EM_MANUTENCAO);
     }
 
     @Test
@@ -105,14 +105,14 @@ class MaquinaServiceTest {
                 .id(1L)
                 .codigo("MAQ-001")
                 .nome("Torno CNC")
-                .status(STATUS_MAQUINA.OPERANDO)
+                .status(StatusMaquina.OPERANDO)
                 .build();
         when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
         when(maquinaRepository.save(maquina)).thenReturn(maquina);
 
-        maquinaService.atualizarStatus(1L, STATUS_MAQUINA.PARADA);
+        maquinaService.atualizarStatus(1L, StatusMaquina.PARADA);
 
-        assertThat(maquina.getStatus()).isEqualTo(STATUS_MAQUINA.PARADA);
+        assertThat(maquina.getStatus()).isEqualTo(StatusMaquina.PARADA);
         verify(maquinaRepository).save(maquina);
     }
 
@@ -127,10 +127,10 @@ class MaquinaServiceTest {
 
     @Test
     void countParadasConsultaOStatusParada() {
-        when(maquinaRepository.countByStatus(STATUS_MAQUINA.PARADA)).thenReturn(2L);
+        when(maquinaRepository.countByStatus(StatusMaquina.PARADA)).thenReturn(2L);
 
         assertThat(maquinaService.countParadas()).isEqualTo(2L);
-        verify(maquinaRepository).countByStatus(STATUS_MAQUINA.PARADA);
+        verify(maquinaRepository).countByStatus(StatusMaquina.PARADA);
     }
 
     @Test
@@ -139,13 +139,13 @@ class MaquinaServiceTest {
                 .id(1L)
                 .codigo("MAQ-001")
                 .nome("Torno CNC")
-                .status(STATUS_MAQUINA.OPERANDO)
+                .status(StatusMaquina.OPERANDO)
                 .build();
         when(maquinaRepository.findAll()).thenReturn(List.of(maquina));
         when(maquinaRepository.findById(1L)).thenReturn(Optional.of(maquina));
         when(maquinaRepository.existsById(1L)).thenReturn(true);
-        when(maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO)).thenReturn(3L);
-        when(maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO)).thenReturn(7L);
+        when(maquinaRepository.countByStatus(StatusMaquina.EM_MANUTENCAO)).thenReturn(3L);
+        when(maquinaRepository.countByStatus(StatusMaquina.OPERANDO)).thenReturn(7L);
 
         assertThat(maquinaService.findAll()).hasSize(1);
         assertThat(maquinaService.findById(1L).codigo()).isEqualTo("MAQ-001");

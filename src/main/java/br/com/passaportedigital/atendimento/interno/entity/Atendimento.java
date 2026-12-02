@@ -1,9 +1,9 @@
 package br.com.passaportedigital.atendimento.interno.entity;
 
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -39,15 +39,15 @@ public class Atendimento {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private PRIORIDADE prioridade;
+    private Prioridade prioridade;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "categoria_tecnica", nullable = false, length = 50)
-    private CATEGORIA_TECNICA categoriaTecnica;
+    private CategoriaTecnica categoriaTecnica;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private STATUS_ATENDIMENTO status;
+    private StatusAtendimento status;
 
     @Column(name = "parecer_tecnico", nullable = false, length = 600)
     private String parecerTecnico;
@@ -60,5 +60,5 @@ public class Atendimento {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status_maquina", nullable = false, length = 30)
-    private STATUS_MAQUINA statusMaquina;
+    private StatusMaquina statusMaquina;
 }

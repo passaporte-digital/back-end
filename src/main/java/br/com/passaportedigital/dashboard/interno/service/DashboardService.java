@@ -2,12 +2,12 @@ package br.com.passaportedigital.dashboard.interno.service;
 
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
-import br.com.passaportedigital.dashboard.publico.dto.DashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.MaquinasDashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.SolicitacoesDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.DashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.MaquinasDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacoesDashboardDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

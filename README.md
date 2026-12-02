@@ -113,33 +113,39 @@ Os valores acima são exemplos para um banco local. Para utilizar o banco compar
 
 ## Estrutura do projeto
 
-No pacote de código analisado, a aplicação Spring Boot está dentro da pasta `Passaporte.digital/`:
+O `pom.xml` fica na raiz do repositório. O código é organizado por domínio, com detalhes internos separados dos contratos públicos de cada módulo:
 
 ```text
 back-end/
+├── pom.xml
 ├── README.md
-└── Passaporte.digital/
-    ├── .mvn/
-    │   └── wrapper/
-    ├── mvnw
-    ├── mvnw.cmd
-    ├── pom.xml
-    └── src/
-        ├── main/
-        │   ├── java/Projeto/Passaporte/digital/
-        │   │   ├── Atendimento/
-        │   │   ├── Maquina/
-        │   │   ├── Identidade/
-        │   │   ├── Solicitacao/
-        │   │   ├── Shared/
-        │   │   ├── Dashboard/
-        │   │   └── Application.java
-        │   └── resources/
-        │       └── application.properties
-        └── test/
+└── src/
+    ├── main/
+    │   ├── java/br/com/passaportedigital/
+    │   │   ├── atendimento/
+    │   │   │   ├── interno/       # controllers, entidades, repositórios, serviços e mappers
+    │   │   │   └── publico/
+    │   │   │       ├── enums/
+    │   │   │       └── dto/request e dto/response
+    │   │   ├── dashboard/
+    │   │   │   ├── interno/
+    │   │   │   └── publico/dto/response
+    │   │   ├── identidade/
+    │   │   │   ├── interno/       # autenticação, segurança e usuários
+    │   │   │   └── publico/       # contratos, enums e DTOs
+    │   │   ├── maquina/
+    │   │   │   ├── interno/
+    │   │   │   └── publico/       # contratos, enums e DTOs
+    │   │   ├── solicitacao/
+    │   │   │   ├── interno/
+    │   │   │   └── publico/       # contratos, enums e DTOs
+    │   │   ├── shared/            # configurações e componentes transversais
+    │   │   └── PassaporteDigitalApplication.java
+    │   └── resources/
+    └── test/
 ```
 
-Os pacotes são organizados por domínio. Conforme a implementação evolui, cada módulo pode conter entidades, DTOs, repositórios, serviços, mappers e controllers.
+Em cada módulo, os contratos ficam em `publico`. DTOs de entrada e saída ficam, respectivamente, em `publico/dto/request` e `publico/dto/response`; enums ficam em `publico/enums`. Módulos sem determinado tipo de contrato não precisam criar a pasta correspondente.
 
 ## Como executar
 
@@ -156,10 +162,10 @@ Use a URL do repositório disponibilizada pela organização:
 
 ```bash
 git clone <URL_DO_REPOSITORIO_BACK_END>
-cd back-end/Passaporte.digital
+cd <diretorio-clonado>
 ```
 
-Se o `pom.xml` estiver diretamente na raiz do clone da sua branch, entre apenas na pasta do repositório e ignore o `cd Passaporte.digital`.
+O `pom.xml` está na raiz do repositório clonado.
 
 ### 2. Configure o banco de dados
 

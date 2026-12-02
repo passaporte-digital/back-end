@@ -6,7 +6,7 @@ import br.com.passaportedigital.maquina.interno.entity.Maquina;
 import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
@@ -143,21 +143,21 @@ public class MaquinaService implements MaquinaContract {
     @Transactional(readOnly = true)
     @Override
     public long countEmManutencao() {
-        return maquinaRepository.countByStatus(STATUS_MAQUINA.EM_MANUTENCAO);
+        return maquinaRepository.countByStatus(StatusMaquina.EM_MANUTENCAO);
     }
 
 
     @Transactional(readOnly = true)
     @Override
     public long countOperando() {
-        return maquinaRepository.countByStatus(STATUS_MAQUINA.OPERANDO);
+        return maquinaRepository.countByStatus(StatusMaquina.OPERANDO);
     }
 
 
     @Transactional(readOnly = true)
     @Override
     public long countParadas() {
-        return maquinaRepository.countByStatus(STATUS_MAQUINA.PARADA);
+        return maquinaRepository.countByStatus(StatusMaquina.PARADA);
     }
 
 
@@ -177,7 +177,7 @@ public class MaquinaService implements MaquinaContract {
 
     @Transactional
     @Override
-    public void atualizarStatus(Long id, STATUS_MAQUINA status) {
+    public void atualizarStatus(Long id, StatusMaquina status) {
         if (status == null) {
             throw new InvalidDataException("Status da máquina é obrigatório");
         }

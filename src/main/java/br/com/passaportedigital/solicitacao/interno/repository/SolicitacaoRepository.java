@@ -1,8 +1,8 @@
 package br.com.passaportedigital.solicitacao.interno.repository;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -22,12 +22,12 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
     @Query("select s from Solicitacao s where s.id = :id")
     Optional<Solicitacao> findByIdForUpdate(@Param("id") Long id);
 
-    long countByStatus(STATUS_SOLICITACAO status);
+    long countByStatus(StatusSolicitacao status);
 
-    long countByStatusNot(STATUS_SOLICITACAO status);
+    long countByStatusNot(StatusSolicitacao status);
 
     @Query("""
-        SELECT new br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto(
+        SELECT new br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto(
             YEAR(s.criadoEm),
             MONTH(s.criadoEm),
             COUNT(s)

@@ -2,13 +2,13 @@ package br.com.passaportedigital.dashboard.interno.service;
 
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
-import br.com.passaportedigital.dashboard.publico.dto.DashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.MaquinasDashboardDto;
-import br.com.passaportedigital.dashboard.publico.dto.SolicitacoesDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.DashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.MaquinasDashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.SolicitacoesDashboardDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,7 +39,7 @@ class DashboardServiceTest {
     @Test
     void deveAgregarMetricasEListasDosModulos() {
         var solicitacoesMensais = List.of(new SolicitacaoMensalDto(2026, 11, 8));
-        var atendimentosPorCategoria = List.of(new CategoriaDto(CATEGORIA_TECNICA.MECANICA, 3));
+        var atendimentosPorCategoria = List.of(new CategoriaDto(CategoriaTecnica.MECANICA, 3));
         when(solicitacaoContract.countTotal()).thenReturn(12L);
         when(solicitacaoContract.countEmAnalise()).thenReturn(4L);
         when(solicitacaoContract.countEmManutencao()).thenReturn(5L);

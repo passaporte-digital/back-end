@@ -1,9 +1,9 @@
 package br.com.passaportedigital.atendimento.publico.dto.request;
 
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,15 +29,15 @@ public record AtendimentoRequest(
 
         @Schema(description = "Prioridade do atendimento", example = "ALTA", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "A prioridade é obrigatória")
-        PRIORIDADE prioridade,
+        Prioridade prioridade,
 
         @Schema(description = "Categoria técnica do serviço", example = "ELETRICA", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "A categoria técnica é obrigatória")
-        CATEGORIA_TECNICA categoriaTecnica,
+        CategoriaTecnica categoriaTecnica,
 
         @Schema(description = "Situação do atendimento", example = "EM_ANDAMENTO", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "O status do atendimento é obrigatório")
-        STATUS_ATENDIMENTO status,
+        StatusAtendimento status,
 
         @Schema(description = "Avaliação técnica do problema", example = "Foi identificado desgaste no componente.", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank(message = "O parecer técnico é obrigatório")
@@ -56,5 +56,5 @@ public record AtendimentoRequest(
 
         @Schema(description = "Situação da máquina após a avaliação", example = "OPERANDO", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "O status da máquina é obrigatório")
-        STATUS_MAQUINA statusMaquina
+        StatusMaquina statusMaquina
 ) {}

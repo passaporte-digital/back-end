@@ -1,5 +1,6 @@
 package br.com.passaportedigital.identidade.interno.auth;
 
+import br.com.passaportedigital.identidade.publico.dto.response.TokenResponse;
 import br.com.passaportedigital.identidade.interno.security.JwtProperties;
 import br.com.passaportedigital.identidade.interno.usuario.Perfil;
 import br.com.passaportedigital.identidade.interno.usuario.UserAccount;

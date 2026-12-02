@@ -1,4 +1,6 @@
-package br.com.passaportedigital.identidade.publico;
+package br.com.passaportedigital.identidade.publico.dto.response;
+
+import br.com.passaportedigital.identidade.publico.enums.Role;
 
 import java.time.LocalDate;
 

@@ -1,4 +1,4 @@
-package br.com.passaportedigital.identidade.interno.auth;
+package br.com.passaportedigital.identidade.publico.dto.request;
 
 import org.junit.jupiter.api.Test;
 

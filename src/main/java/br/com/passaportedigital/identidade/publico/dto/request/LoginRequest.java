@@ -1,4 +1,4 @@
-package br.com.passaportedigital.identidade.interno.auth;
+package br.com.passaportedigital.identidade.publico.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

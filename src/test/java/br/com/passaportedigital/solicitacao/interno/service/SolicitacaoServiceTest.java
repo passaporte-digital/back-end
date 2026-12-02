@@ -1,8 +1,8 @@
 package br.com.passaportedigital.solicitacao.interno.service;
 
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.identidade.publico.Role;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.enums.Role;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
@@ -10,11 +10,11 @@ import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -45,25 +45,25 @@ class SolicitacaoServiceTest {
 
     @Test
     void reabrirParaManutencaoRetomaSolicitacaoConcluida() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.CONCLUIDA);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(solicitacao)).thenReturn(solicitacao);
 
         solicitacaoService.reabrirParaManutencao(1L);
 
-        assertThat(solicitacao.getStatus()).isEqualTo(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        assertThat(solicitacao.getStatus()).isEqualTo(StatusSolicitacao.EM_MANUTENCAO);
         verify(solicitacaoRepository).save(solicitacao);
     }
 
     @Test
     void reabrirParaManutencaoNaoReabreSolicitacaoCancelada() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.CANCELADO);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.reabrirParaManutencao(1L))
                 .isInstanceOf(ConflictException.class);
 
-        assertThat(solicitacao.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        assertThat(solicitacao.getStatus()).isEqualTo(StatusSolicitacao.CANCELADO);
         verify(solicitacaoRepository, never()).save(solicitacao);
     }
 
@@ -90,7 +90,7 @@ class SolicitacaoServiceTest {
 
     @Test
     void registrarRejeitaCategoriaTecnicaNulaComInvalidDataException() {
-        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, null, "Falha", PRIORIDADE.MEDIA))
+        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, null, "Falha", Prioridade.MEDIA))
                 .isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("Categoria técnica é obrigatória");
 
@@ -110,45 +110,45 @@ class SolicitacaoServiceTest {
             return s;
         });
 
-        Solicitacao criada = solicitacaoService.registrar(10L, 20L, CATEGORIA_TECNICA.MECANICA, "Ruído", PRIORIDADE.ALTA);
+        Solicitacao criada = solicitacaoService.registrar(10L, 20L, CategoriaTecnica.MECANICA, "Ruído", Prioridade.ALTA);
 
-        assertThat(criada.getStatus()).isEqualTo(STATUS_SOLICITACAO.EM_ANALISE);
+        assertThat(criada.getStatus()).isEqualTo(StatusSolicitacao.EM_ANALISE);
         assertThat(criada.getNumero()).isEqualTo(String.format("SOL-%d-0007", Year.now().getValue()));
     }
 
     @Test
     void registrarRejeitaUsuarioOuMaquinaInexistente() {
         when(identityContract.findById(10L)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, CATEGORIA_TECNICA.MECANICA, "Ruído", PRIORIDADE.MEDIA))
+        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, CategoriaTecnica.MECANICA, "Ruído", Prioridade.MEDIA))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("Usuário");
 
         when(identityContract.findById(10L)).thenReturn(Optional.of(
                 new UserDto(10L, "aluno@ex.com", "Aluno", Role.ALUNO, LocalDate.now(), null)));
         when(maquinaContract.existsById(20L)).thenReturn(false);
-        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, CATEGORIA_TECNICA.MECANICA, "Ruído", PRIORIDADE.MEDIA))
+        assertThatThrownBy(() -> solicitacaoService.registrar(10L, 20L, CategoriaTecnica.MECANICA, "Ruído", Prioridade.MEDIA))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("Máquina");
     }
 
     @Test
     void encaminharEConcluirRespeitamTransicoesDeStatus() {
-        Solicitacao emAnalise = solicitacao(STATUS_SOLICITACAO.EM_ANALISE);
+        Solicitacao emAnalise = solicitacao(StatusSolicitacao.EM_ANALISE);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(emAnalise));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
-        Solicitacao encaminhada = solicitacaoService.encaminharSolicitacao(1L, PRIORIDADE.URGENTE);
-        assertThat(encaminhada.getStatus()).isEqualTo(STATUS_SOLICITACAO.EM_MANUTENCAO);
-        assertThat(encaminhada.getPrioridade()).isEqualTo(PRIORIDADE.URGENTE);
+        Solicitacao encaminhada = solicitacaoService.encaminharSolicitacao(1L, Prioridade.URGENTE);
+        assertThat(encaminhada.getStatus()).isEqualTo(StatusSolicitacao.EM_MANUTENCAO);
+        assertThat(encaminhada.getPrioridade()).isEqualTo(Prioridade.URGENTE);
 
         solicitacaoService.concluir(1L);
-        assertThat(emAnalise.getStatus()).isEqualTo(STATUS_SOLICITACAO.CONCLUIDA);
+        assertThat(emAnalise.getStatus()).isEqualTo(StatusSolicitacao.CONCLUIDA);
 
         solicitacaoService.concluir(1L); // idempotente quando já concluída
-        assertThatThrownBy(() -> solicitacaoService.encaminharSolicitacao(1L, PRIORIDADE.BAIXA))
+        assertThatThrownBy(() -> solicitacaoService.encaminharSolicitacao(1L, Prioridade.BAIXA))
                 .isInstanceOf(ConflictException.class);
 
-        Solicitacao cancelada = solicitacao(STATUS_SOLICITACAO.CANCELADO);
+        Solicitacao cancelada = solicitacao(StatusSolicitacao.CANCELADO);
         when(solicitacaoRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(cancelada));
         assertThatThrownBy(() -> solicitacaoService.concluir(2L))
                 .isInstanceOf(ConflictException.class);
@@ -161,10 +161,10 @@ class SolicitacaoServiceTest {
         when(solicitacaoRepository.findById(99L)).thenReturn(Optional.empty());
         when(solicitacaoRepository.findAll()).thenReturn(List.of(completa));
         when(solicitacaoRepository.findBySolicitanteId(10L)).thenReturn(List.of(completa));
-        when(solicitacaoRepository.countByStatusNot(STATUS_SOLICITACAO.CANCELADO)).thenReturn(10L);
-        when(solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.EM_ANALISE)).thenReturn(4L);
-        when(solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.EM_MANUTENCAO)).thenReturn(3L);
-        when(solicitacaoRepository.countByStatus(STATUS_SOLICITACAO.CONCLUIDA)).thenReturn(3L);
+        when(solicitacaoRepository.countByStatusNot(StatusSolicitacao.CANCELADO)).thenReturn(10L);
+        when(solicitacaoRepository.countByStatus(StatusSolicitacao.EM_ANALISE)).thenReturn(4L);
+        when(solicitacaoRepository.countByStatus(StatusSolicitacao.EM_MANUTENCAO)).thenReturn(3L);
+        when(solicitacaoRepository.countByStatus(StatusSolicitacao.CONCLUIDA)).thenReturn(3L);
         when(solicitacaoRepository.contarSolicitacoesPorMes()).thenReturn(List.of(new SolicitacaoMensalDto(2026, 12, 1)));
         when(solicitacaoRepository.existsById(1L)).thenReturn(true);
 
@@ -183,45 +183,45 @@ class SolicitacaoServiceTest {
 
     @Test
     void professorCancelaSolicitacaoEmAnaliseComSucesso() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_ANALISE);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.EM_ANALISE);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
 
-        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        assertThat(cancelada.getStatus()).isEqualTo(StatusSolicitacao.CANCELADO);
         verify(solicitacaoRepository).save(solicitacao);
     }
 
     @Test
     void professorCancelaSolicitacaoEmManutencaoComSucesso() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.EM_MANUTENCAO);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 99L, true);
 
-        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        assertThat(cancelada.getStatus()).isEqualTo(StatusSolicitacao.CANCELADO);
         verify(solicitacaoRepository).save(solicitacao);
     }
 
     @Test
     void alunoCancelaPropriaSolicitacaoEmAnaliseComSucesso() {
         Solicitacao solicitacao = solicitacaoCompleta();
-        solicitacao.setStatus(STATUS_SOLICITACAO.EM_ANALISE);
+        solicitacao.setStatus(StatusSolicitacao.EM_ANALISE);
         solicitacao.setSolicitanteId(10L);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
         when(solicitacaoRepository.save(any(Solicitacao.class))).thenAnswer(i -> i.getArgument(0));
 
         Solicitacao cancelada = solicitacaoService.cancelarSolicitacao(1L, 10L, false);
 
-        assertThat(cancelada.getStatus()).isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+        assertThat(cancelada.getStatus()).isEqualTo(StatusSolicitacao.CANCELADO);
         verify(solicitacaoRepository).save(solicitacao);
     }
 
     @Test
     void cancelarRejeitaSolicitacaoJaConcluida() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CONCLUIDA);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.CONCLUIDA);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
@@ -233,7 +233,7 @@ class SolicitacaoServiceTest {
 
     @Test
     void cancelarRejeitaSolicitacaoJaCancelada() {
-        Solicitacao solicitacao = solicitacao(STATUS_SOLICITACAO.CANCELADO);
+        Solicitacao solicitacao = solicitacao(StatusSolicitacao.CANCELADO);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 99L, true))
@@ -260,7 +260,7 @@ class SolicitacaoServiceTest {
     void alunoNaoPodeCancelarSolicitacaoEmManutencao() {
         Solicitacao solicitacao = solicitacaoCompleta();
         solicitacao.setSolicitanteId(10L);
-        solicitacao.setStatus(STATUS_SOLICITACAO.EM_MANUTENCAO);
+        solicitacao.setStatus(StatusSolicitacao.EM_MANUTENCAO);
         when(solicitacaoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(solicitacao));
 
         assertThatThrownBy(() -> solicitacaoService.cancelarSolicitacao(1L, 10L, false))
@@ -270,7 +270,7 @@ class SolicitacaoServiceTest {
         verify(solicitacaoRepository, never()).save(any());
     }
 
-    private Solicitacao solicitacao(STATUS_SOLICITACAO status) {
+    private Solicitacao solicitacao(StatusSolicitacao status) {
         return Solicitacao.builder()
                 .id(1L)
                 .solicitanteId(10L)
@@ -284,10 +284,10 @@ class SolicitacaoServiceTest {
                 .numero("SOL-2026-0001")
                 .solicitanteId(10L)
                 .maquinaId(20L)
-                .tipo(CATEGORIA_TECNICA.MECANICA)
+                .tipo(CategoriaTecnica.MECANICA)
                 .descricao("Problema no motor")
-                .prioridade(PRIORIDADE.ALTA)
-                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .prioridade(Prioridade.ALTA)
+                .status(StatusSolicitacao.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
                 .build();
     }

@@ -9,7 +9,7 @@ import br.com.passaportedigital.solicitacao.interno.entity.AnexoSolicitacao;
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.AnexoSolicitacaoRepository;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
-import br.com.passaportedigital.solicitacao.publico.response.AnexoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.response.AnexoResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

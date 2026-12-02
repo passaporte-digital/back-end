@@ -1,4 +1,4 @@
-package br.com.passaportedigital.identidade.publico;
+package br.com.passaportedigital.identidade.publico.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
