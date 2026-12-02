@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.publico.response;
+package br.com.passaportedigital.solicitacao.publico.dto.response;
 
 import br.com.passaportedigital.solicitacao.interno.entity.AnexoSolicitacao;
 

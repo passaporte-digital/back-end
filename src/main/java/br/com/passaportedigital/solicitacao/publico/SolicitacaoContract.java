@@ -1,7 +1,8 @@
 package br.com.passaportedigital.solicitacao.publico;
 
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,7 +54,7 @@ public interface SolicitacaoContract {
 
     void reabrirParaManutencao(Long solicitacaoId);
 
-    void encaminhar(Long solicitacaoId, PRIORIDADE prioridade);
+    void encaminhar(Long solicitacaoId, Prioridade prioridade);
 
     /**
      * Cancela uma solicitação pelo ID, respeitando as permissões do usuário.

@@ -1,7 +1,7 @@
 package br.com.passaportedigital.identidade.interno.usuario;
 
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

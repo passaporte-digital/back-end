@@ -1,9 +1,9 @@
 package br.com.passaportedigital.solicitacao.interno.repository;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -31,10 +31,10 @@ class SolicitacaoRepositoryDataJpaTest {
                 .numero("SOL-TEST-REPOSITORY-01")
                 .solicitanteId(10L)
                 .maquinaId(20L)
-                .tipo(CATEGORIA_TECNICA.MECANICA)
+                .tipo(CategoriaTecnica.MECANICA)
                 .descricao("Falha de teste no eixo")
-                .prioridade(PRIORIDADE.MEDIA)
-                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .prioridade(Prioridade.MEDIA)
+                .status(StatusSolicitacao.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
                 .build());
 
@@ -49,10 +49,10 @@ class SolicitacaoRepositoryDataJpaTest {
                 .numero("SOL-TEST-LOCK-01")
                 .solicitanteId(11L)
                 .maquinaId(21L)
-                .tipo(CATEGORIA_TECNICA.ELETRICA)
+                .tipo(CategoriaTecnica.ELETRICA)
                 .descricao("Solicitação para exercitar o lock")
-                .prioridade(PRIORIDADE.ALTA)
-                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .prioridade(Prioridade.ALTA)
+                .status(StatusSolicitacao.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
                 .build());
 

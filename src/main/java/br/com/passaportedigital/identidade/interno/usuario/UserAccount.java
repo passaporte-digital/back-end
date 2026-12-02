@@ -1,6 +1,6 @@
 package br.com.passaportedigital.identidade.interno.usuario;
 
-import br.com.passaportedigital.identidade.publico.Role;
+import br.com.passaportedigital.identidade.publico.enums.Role;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

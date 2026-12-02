@@ -1,7 +1,7 @@
 package br.com.passaportedigital.identidade.interno.usuario;
 
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import io.swagger.v3.oas.annotations.Operation;

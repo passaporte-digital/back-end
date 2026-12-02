@@ -1,6 +1,6 @@
 package br.com.passaportedigital.identidade.interno.usuario;
 
-import br.com.passaportedigital.identidade.publico.Role;
+import br.com.passaportedigital.identidade.publico.enums.Role;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

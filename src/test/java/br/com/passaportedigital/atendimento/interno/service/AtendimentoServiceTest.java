@@ -3,22 +3,22 @@ package br.com.passaportedigital.atendimento.interno.service;
 import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
 import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
 import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.identidade.publico.Role;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.enums.Role;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -59,12 +59,12 @@ class AtendimentoServiceTest {
         prepararDependenciasDeCriacao();
 
         var resultado = atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.EM_MANUTENCAO),
+                request(StatusAtendimento.CONCLUIDO, LocalDateTime.now(), StatusMaquina.EM_MANUTENCAO),
                 PROFESSOR_ID);
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.EM_MANUTENCAO);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -74,12 +74,12 @@ class AtendimentoServiceTest {
         prepararDependenciasDeCriacao();
 
         var resultado = atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.CONCLUIDO, null, STATUS_MAQUINA.PARADA),
+                request(StatusAtendimento.CONCLUIDO, null, StatusMaquina.PARADA),
                 PROFESSOR_ID);
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.PARADA);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -94,7 +94,7 @@ class AtendimentoServiceTest {
 
 
         assertThatThrownBy(() -> atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                request(StatusAtendimento.EM_ANDAMENTO, null, StatusMaquina.OPERANDO), PROFESSOR_ID))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Já existe um atendimento para esta solicitação");
 
@@ -107,12 +107,12 @@ class AtendimentoServiceTest {
         prepararDependenciasDeCriacao();
 
         var resultado = atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO),
+                request(StatusAtendimento.EM_ANDAMENTO, null, StatusMaquina.OPERANDO),
                 PROFESSOR_ID);
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.OPERANDO);
         verify(solicitacaoContract, never()).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -123,7 +123,7 @@ class AtendimentoServiceTest {
         when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(true);
 
         assertThatThrownBy(() -> atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.EM_MANUTENCAO), PROFESSOR_ID))
+                request(StatusAtendimento.EM_ANDAMENTO, null, StatusMaquina.EM_MANUTENCAO), PROFESSOR_ID))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Já existe um atendimento para esta solicitação");
 
@@ -139,11 +139,11 @@ class AtendimentoServiceTest {
         when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
 
         var resultado = atendimentoService.atualizar(
-                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().minusMinutes(1), STATUS_MAQUINA.OPERANDO));
+                3L, request(StatusAtendimento.CONCLUIDO, LocalDateTime.now().minusMinutes(1), StatusMaquina.OPERANDO));
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.CONCLUIDO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.CONCLUIDO);
         assertThat(resultado.dataFim()).isNotNull().isBeforeOrEqualTo(LocalDateTime.now());
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.OPERANDO);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.OPERANDO);
         verify(solicitacaoContract).concluir(SOLICITACAO_ID);
     }
 
@@ -153,7 +153,7 @@ class AtendimentoServiceTest {
         when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
 
         assertThatThrownBy(() -> atendimentoService.atualizar(
-                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now().plusMinutes(5), STATUS_MAQUINA.OPERANDO)))
+                3L, request(StatusAtendimento.CONCLUIDO, LocalDateTime.now().plusMinutes(5), StatusMaquina.OPERANDO)))
                 .isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("não pode estar no futuro");
 
@@ -170,24 +170,24 @@ class AtendimentoServiceTest {
                 .dataInicio(LocalDateTime.now().minusDays(1))
                 .dataFim(LocalDateTime.now().minusHours(1))
                 .nomeResponsavel("Responsável")
-                .prioridade(PRIORIDADE.ALTA)
-                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
-                .status(STATUS_ATENDIMENTO.CONCLUIDO)
+                .prioridade(Prioridade.ALTA)
+                .categoriaTecnica(CategoriaTecnica.ELETRICA)
+                .status(StatusAtendimento.CONCLUIDO)
                 .parecerTecnico("Parecer anterior")
                 .acoesPreventivas("Prevenção anterior")
                 .acoesCorretivas("Correção anterior")
-                .statusMaquina(STATUS_MAQUINA.OPERANDO)
+                .statusMaquina(StatusMaquina.OPERANDO)
                 .build();
         when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
         when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(solicitacaoConcluida()));
 
         var resultado = atendimentoService.atualizar(
-                3L, request(STATUS_ATENDIMENTO.CONCLUIDO, LocalDateTime.now(), STATUS_MAQUINA.PARADA));
+                3L, request(StatusAtendimento.CONCLUIDO, LocalDateTime.now(), StatusMaquina.PARADA));
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.EM_ANDAMENTO);
         assertThat(resultado.dataFim()).isNull();
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.PARADA);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.PARADA);
         verify(solicitacaoContract).reabrirParaManutencao(SOLICITACAO_ID);
         verify(solicitacaoContract, never()).concluir(SOLICITACAO_ID);
     }
@@ -201,18 +201,18 @@ class AtendimentoServiceTest {
                 .dataInicio(LocalDateTime.now().minusDays(1))
                 .dataFim(LocalDateTime.now().minusHours(1))
                 .nomeResponsavel("Responsável")
-                .prioridade(PRIORIDADE.ALTA)
-                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
-                .status(STATUS_ATENDIMENTO.CONCLUIDO)
+                .prioridade(Prioridade.ALTA)
+                .categoriaTecnica(CategoriaTecnica.ELETRICA)
+                .status(StatusAtendimento.CONCLUIDO)
                 .parecerTecnico("Parecer anterior")
                 .acoesPreventivas("Prevenção anterior")
                 .acoesCorretivas("Correção anterior")
-                .statusMaquina(STATUS_MAQUINA.OPERANDO)
+                .statusMaquina(StatusMaquina.OPERANDO)
                 .build();
         when(atendimentoRepository.findById(3L)).thenReturn(Optional.of(atendimento));
 
         assertThatThrownBy(() -> atendimentoService.atualizar(
-                3L, request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO)))
+                3L, request(StatusAtendimento.EM_ANDAMENTO, null, StatusMaquina.OPERANDO)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("só pode ser reaberto se a máquina não estiver operando");
 
@@ -225,7 +225,7 @@ class AtendimentoServiceTest {
         autorizarProfessor();
 
         assertThatThrownBy(() -> atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.CONCLUIDO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                request(StatusAtendimento.CONCLUIDO, null, StatusMaquina.OPERANDO), PROFESSOR_ID))
                 .isInstanceOf(InvalidDataException.class)
                 .hasMessageContaining("data de conclusão é obrigatória");
 
@@ -237,12 +237,12 @@ class AtendimentoServiceTest {
         autorizarProfessor();
         when(atendimentoRepository.existsBySolicitacaoId(SOLICITACAO_ID)).thenReturn(false);
         when(solicitacaoContract.findById(SOLICITACAO_ID)).thenReturn(Optional.of(new SolicitacaoResponse(
-                SOLICITACAO_ID, "SOL-2026-0012", 19L, MAQUINA_ID, CATEGORIA_TECNICA.ELETRICA,
-                "Problema elétrico", PRIORIDADE.ALTA, STATUS_SOLICITACAO.CANCELADO,
+                SOLICITACAO_ID, "SOL-2026-0012", 19L, MAQUINA_ID, CategoriaTecnica.ELETRICA,
+                "Problema elétrico", Prioridade.ALTA, StatusSolicitacao.CANCELADO,
                 LocalDateTime.now().minusDays(1), null)));
 
         assertThatThrownBy(() -> atendimentoService.criar(
-                request(STATUS_ATENDIMENTO.EM_ANDAMENTO, null, STATUS_MAQUINA.OPERANDO), PROFESSOR_ID))
+                request(StatusAtendimento.EM_ANDAMENTO, null, StatusMaquina.OPERANDO), PROFESSOR_ID))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("solicitação cancelada");
 
@@ -259,14 +259,14 @@ class AtendimentoServiceTest {
         when(atendimentoRepository.save(any(Atendimento.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var resultado = atendimentoService.encaminhar(
-                new EncaminharSolicitacaoRequest(SOLICITACAO_ID, PRIORIDADE.URGENTE, CATEGORIA_TECNICA.ELETRICA, "Carlos"),
+                new EncaminharSolicitacaoRequest(SOLICITACAO_ID, Prioridade.URGENTE, CategoriaTecnica.ELETRICA, "Carlos"),
                 PROFESSOR_ID);
 
-        assertThat(resultado.status()).isEqualTo(STATUS_ATENDIMENTO.EM_ANDAMENTO);
-        assertThat(resultado.statusMaquina()).isEqualTo(STATUS_MAQUINA.EM_MANUTENCAO);
+        assertThat(resultado.status()).isEqualTo(StatusAtendimento.EM_ANDAMENTO);
+        assertThat(resultado.statusMaquina()).isEqualTo(StatusMaquina.EM_MANUTENCAO);
         assertThat(resultado.nomeResponsavel()).isEqualTo("Carlos");
-        verify(solicitacaoContract).encaminhar(SOLICITACAO_ID, PRIORIDADE.URGENTE);
-        verify(maquinaContract).atualizarStatus(MAQUINA_ID, STATUS_MAQUINA.EM_MANUTENCAO);
+        verify(solicitacaoContract).encaminhar(SOLICITACAO_ID, Prioridade.URGENTE);
+        verify(maquinaContract).atualizarStatus(MAQUINA_ID, StatusMaquina.EM_MANUTENCAO);
     }
 
     @Test
@@ -302,13 +302,13 @@ class AtendimentoServiceTest {
                 .professorId(PROFESSOR_ID)
                 .dataInicio(LocalDateTime.now().minusDays(1))
                 .nomeResponsavel("Responsável")
-                .prioridade(PRIORIDADE.ALTA)
-                .categoriaTecnica(CATEGORIA_TECNICA.ELETRICA)
-                .status(STATUS_ATENDIMENTO.EM_ANDAMENTO)
+                .prioridade(Prioridade.ALTA)
+                .categoriaTecnica(CategoriaTecnica.ELETRICA)
+                .status(StatusAtendimento.EM_ANDAMENTO)
                 .parecerTecnico("Parecer anterior")
                 .acoesPreventivas("Prevenção anterior")
                 .acoesCorretivas("Correção anterior")
-                .statusMaquina(STATUS_MAQUINA.EM_MANUTENCAO)
+                .statusMaquina(StatusMaquina.EM_MANUTENCAO)
                 .build();
     }
 
@@ -318,15 +318,15 @@ class AtendimentoServiceTest {
     }
 
     private AtendimentoRequest request(
-            STATUS_ATENDIMENTO status,
+            StatusAtendimento status,
             LocalDateTime dataFim,
-            STATUS_MAQUINA statusMaquina) {
+            StatusMaquina statusMaquina) {
         return new AtendimentoRequest(
                 SOLICITACAO_ID,
                 dataFim,
                 "Responsável",
-                PRIORIDADE.ALTA,
-                CATEGORIA_TECNICA.ELETRICA,
+                Prioridade.ALTA,
+                CategoriaTecnica.ELETRICA,
                 status,
                 "Parecer técnico",
                 "Ação preventiva",
@@ -341,10 +341,10 @@ class AtendimentoServiceTest {
                 "SOL-2026-0012",
                 19L,
                 MAQUINA_ID,
-                CATEGORIA_TECNICA.ELETRICA,
+                CategoriaTecnica.ELETRICA,
                 "Problema elétrico",
-                PRIORIDADE.ALTA,
-                STATUS_SOLICITACAO.CONCLUIDA,
+                Prioridade.ALTA,
+                StatusSolicitacao.CONCLUIDA,
                 LocalDateTime.now().minusDays(1),
                 "Marcos"
         );

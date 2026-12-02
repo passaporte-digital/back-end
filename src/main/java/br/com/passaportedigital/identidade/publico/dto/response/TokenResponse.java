@@ -1,4 +1,4 @@
-package br.com.passaportedigital.identidade.interno.auth;
+package br.com.passaportedigital.identidade.publico.dto.response;
 
 public record TokenResponse(String accessToken, String tokenType, long expiresIn) {
 

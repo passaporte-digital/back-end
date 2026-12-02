@@ -2,9 +2,9 @@ package br.com.passaportedigital.solicitacao.interno.service;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
 import br.com.passaportedigital.solicitacao.interno.repository.SolicitacaoRepository;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,10 +47,10 @@ class SolicitacaoConcurrentIntegrationTest {
                 .numero("SOL-CONCURRENCY-" + System.nanoTime())
                 .solicitanteId(77L)
                 .maquinaId(88L)
-                .tipo(CATEGORIA_TECNICA.MECANICA)
+                .tipo(CategoriaTecnica.MECANICA)
                 .descricao("Registro sintético para teste concorrente")
-                .prioridade(PRIORIDADE.MEDIA)
-                .status(STATUS_SOLICITACAO.EM_ANALISE)
+                .prioridade(Prioridade.MEDIA)
+                .status(StatusSolicitacao.EM_ANALISE)
                 .criadoEm(LocalDateTime.now())
                 .build());
 
@@ -81,7 +81,7 @@ class SolicitacaoConcurrentIntegrationTest {
             assertThat(solicitacaoRepository.findById(solicitacao.getId()))
                     .get()
                     .extracting(Solicitacao::getStatus)
-                    .isEqualTo(STATUS_SOLICITACAO.CANCELADO);
+                    .isEqualTo(StatusSolicitacao.CANCELADO);
         } finally {
             executor.shutdownNow();
             solicitacaoRepository.deleteById(solicitacao.getId());

@@ -1,6 +1,6 @@
 package br.com.passaportedigital.solicitacao.interno.controller;
 
-import br.com.passaportedigital.solicitacao.publico.response.AnexoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.response.AnexoResponse;
 import br.com.passaportedigital.support.AbstractControllerWebTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;

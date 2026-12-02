@@ -1,8 +1,8 @@
 package br.com.passaportedigital.solicitacao.interno.entity;
 
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,18 +32,18 @@ public class Solicitacao {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private CATEGORIA_TECNICA tipo;
+    private CategoriaTecnica tipo;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private PRIORIDADE prioridade;
+    private Prioridade prioridade;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private STATUS_SOLICITACAO status;
+    private StatusSolicitacao status;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
@@ -54,7 +54,7 @@ public class Solicitacao {
             this.criadoEm = LocalDateTime.now();
         }
         if (this.status == null) {
-            this.status = STATUS_SOLICITACAO.EM_ANALISE;
+            this.status = StatusSolicitacao.EM_ANALISE;
         }
     }
 }

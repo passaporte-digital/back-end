@@ -1,7 +1,7 @@
-package br.com.passaportedigital.dashboard.publico.dto;
+package br.com.passaportedigital.dashboard.publico.dto.response;
 
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoMensalDto;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoMensalDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;

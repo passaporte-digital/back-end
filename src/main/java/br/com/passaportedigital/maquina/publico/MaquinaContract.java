@@ -1,6 +1,7 @@
 package br.com.passaportedigital.maquina.publico;
 
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 
 import java.util.Optional;
 
@@ -37,5 +38,5 @@ public interface MaquinaContract {
     /**
      * Atualiza o status da máquina pelo ID.
      */
-    void atualizarStatus(Long id, STATUS_MAQUINA status);
+    void atualizarStatus(Long id, StatusMaquina status);
 }

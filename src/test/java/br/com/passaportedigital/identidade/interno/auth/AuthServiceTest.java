@@ -1,10 +1,13 @@
 package br.com.passaportedigital.identidade.interno.auth;
 
+import br.com.passaportedigital.identidade.publico.dto.request.LoginRequest;
+import br.com.passaportedigital.identidade.publico.dto.request.RegistroRequest;
+import br.com.passaportedigital.identidade.publico.dto.response.TokenResponse;
 import br.com.passaportedigital.identidade.interno.usuario.Perfil;
 import br.com.passaportedigital.identidade.interno.usuario.UserAccount;
 import br.com.passaportedigital.identidade.interno.usuario.UserRepository;
 import br.com.passaportedigital.identidade.interno.usuario.PerfilRepository;
-import br.com.passaportedigital.identidade.publico.Role;
+import br.com.passaportedigital.identidade.publico.enums.Role;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.shared.exception.UnauthorizedException;

@@ -1,6 +1,6 @@
-package br.com.passaportedigital.solicitacao.publico;
+package br.com.passaportedigital.solicitacao.publico.enums;
 
-public enum CATEGORIA_TECNICA {
+public enum CategoriaTecnica {
     CORRETIVA,
     PREVENTIVA,
     PNEUMATICA,

@@ -1,9 +1,9 @@
-package br.com.passaportedigital.solicitacao.publico.response;
+package br.com.passaportedigital.solicitacao.publico.dto.response;
 
 import br.com.passaportedigital.solicitacao.interno.entity.Solicitacao;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
 
 import java.time.LocalDateTime;
 
@@ -12,10 +12,10 @@ public record SolicitacaoResponse(
         String numero,
         Long solicitanteId,
         Long maquinaId,
-        CATEGORIA_TECNICA tipo,
+        CategoriaTecnica tipo,
         String descricao,
-        PRIORIDADE prioridade,
-        STATUS_SOLICITACAO status,
+        Prioridade prioridade,
+        StatusSolicitacao status,
         LocalDateTime criadoEm,
         String nomeResponsavel
 ) {

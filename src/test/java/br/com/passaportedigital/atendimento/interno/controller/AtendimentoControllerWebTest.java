@@ -1,13 +1,13 @@
 package br.com.passaportedigital.atendimento.interno.controller;
 
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.shared.exception.NotFoundException;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 import br.com.passaportedigital.support.AbstractControllerWebTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -67,8 +67,8 @@ class AtendimentoControllerWebTest extends AbstractControllerWebTest {
     }
 
     private static AtendimentoResponse atendimentoResponse() {
-        return new AtendimentoResponse(1L, 1L, 9L, LocalDateTime.now(), null, "Técnico Teste", PRIORIDADE.MEDIA,
-                CATEGORIA_TECNICA.MECANICA, STATUS_ATENDIMENTO.EM_ANDAMENTO, "Inspeção inicial",
-                "Revisar mensalmente", "Ajustar componente", STATUS_MAQUINA.EM_MANUTENCAO);
+        return new AtendimentoResponse(1L, 1L, 9L, LocalDateTime.now(), null, "Técnico Teste", Prioridade.MEDIA,
+                CategoriaTecnica.MECANICA, StatusAtendimento.EM_ANDAMENTO, "Inspeção inicial",
+                "Revisar mensalmente", "Ajustar componente", StatusMaquina.EM_MANUTENCAO);
     }
 }

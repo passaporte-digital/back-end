@@ -1,7 +1,7 @@
 package br.com.passaportedigital.maquina.interno.entity;
 
 
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -53,7 +53,7 @@ public class Maquina {
      */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private STATUS_MAQUINA status;
+    private StatusMaquina status;
 
     /**
      * URL da foto da máquina.

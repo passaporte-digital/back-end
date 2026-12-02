@@ -1,4 +1,4 @@
-package br.com.passaportedigital.solicitacao.publico.response;
+package br.com.passaportedigital.solicitacao.publico.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

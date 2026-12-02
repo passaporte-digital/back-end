@@ -1,9 +1,9 @@
 package br.com.passaportedigital.atendimento.publico.dto.response;
 
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
-import br.com.passaportedigital.solicitacao.publico.CATEGORIA_TECNICA;
-import br.com.passaportedigital.solicitacao.publico.PRIORIDADE;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
+import br.com.passaportedigital.solicitacao.publico.enums.CategoriaTecnica;
+import br.com.passaportedigital.solicitacao.publico.enums.Prioridade;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -16,11 +16,11 @@ public record AtendimentoResponse(
         LocalDateTime dataInicio,
         LocalDateTime dataFim,
         String nomeResponsavel,
-        PRIORIDADE prioridade,
-        CATEGORIA_TECNICA categoriaTecnica,
-        STATUS_ATENDIMENTO status,
+        Prioridade prioridade,
+        CategoriaTecnica categoriaTecnica,
+        StatusAtendimento status,
         String parecerTecnico,
         String acoesPreventivas,
         String acoesCorretivas,
-        STATUS_MAQUINA statusMaquina
+        StatusMaquina statusMaquina
 ) {}

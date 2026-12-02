@@ -2,7 +2,7 @@ package br.com.passaportedigital.solicitacao.interno.controller;
 
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import br.com.passaportedigital.solicitacao.interno.service.AnexoSolicitacaoService;
-import br.com.passaportedigital.solicitacao.publico.response.AnexoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.response.AnexoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;

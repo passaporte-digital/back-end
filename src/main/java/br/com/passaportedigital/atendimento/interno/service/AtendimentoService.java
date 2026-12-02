@@ -4,23 +4,23 @@ import br.com.passaportedigital.atendimento.interno.entity.Atendimento;
 import br.com.passaportedigital.atendimento.interno.mapper.AtendimentoMapper;
 import br.com.passaportedigital.atendimento.interno.repository.AtendimentoRepository;
 import br.com.passaportedigital.atendimento.publico.AtendimentoContract;
-import br.com.passaportedigital.atendimento.publico.STATUS_ATENDIMENTO;
+import br.com.passaportedigital.atendimento.publico.enums.StatusAtendimento;
 import br.com.passaportedigital.atendimento.publico.dto.request.AtendimentoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.request.EncaminharSolicitacaoRequest;
 import br.com.passaportedigital.atendimento.publico.dto.response.AtendimentoResponse;
 import br.com.passaportedigital.atendimento.publico.dto.response.CategoriaDto;
 import br.com.passaportedigital.identidade.publico.IdentityContract;
-import br.com.passaportedigital.identidade.publico.Role;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.enums.Role;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.shared.exception.ConflictException;
 import br.com.passaportedigital.shared.exception.ForbiddenException;
 import br.com.passaportedigital.shared.exception.InvalidDataException;
 import br.com.passaportedigital.shared.exception.NotFoundException;
-import br.com.passaportedigital.solicitacao.publico.STATUS_SOLICITACAO;
+import br.com.passaportedigital.solicitacao.publico.enums.StatusSolicitacao;
 import br.com.passaportedigital.solicitacao.publico.SolicitacaoContract;
-import br.com.passaportedigital.solicitacao.publico.response.SolicitacaoResponse;
+import br.com.passaportedigital.solicitacao.publico.dto.response.SolicitacaoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -60,7 +60,7 @@ public class AtendimentoService implements AtendimentoContract {
         validarConsistenciaConclusao(atendimento);
 
         SolicitacaoResponse solicitacao = buscarSolicitacao(request.solicitacaoId());
-        if (STATUS_SOLICITACAO.CANCELADO.equals(solicitacao.status())) {
+        if (StatusSolicitacao.CANCELADO.equals(solicitacao.status())) {
             throw new ConflictException("Não é possível criar atendimento para uma solicitação cancelada");
         }
 
@@ -126,13 +126,13 @@ public class AtendimentoService implements AtendimentoContract {
             );
         }
 
-        STATUS_ATENDIMENTO statusAnterior = atendimento.getStatus();
+        StatusAtendimento statusAnterior = atendimento.getStatus();
         atendimentoMapper.updateEntity(request, atendimento);
         aplicarRegraDeConclusao(atendimento);
 
-        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(statusAnterior)
-                && STATUS_ATENDIMENTO.EM_ANDAMENTO.equals(atendimento.getStatus())
-                && STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
+        if (StatusAtendimento.CONCLUIDO.equals(statusAnterior)
+                && StatusAtendimento.EM_ANDAMENTO.equals(atendimento.getStatus())
+                && StatusMaquina.OPERANDO.equals(atendimento.getStatusMaquina())) {
             throw new ConflictException("Atendimento concluído só pode ser reaberto se a máquina não estiver operando");
         }
 
@@ -193,8 +193,8 @@ public class AtendimentoService implements AtendimentoContract {
     }
 
     private void aplicarRegraDeConclusao(Atendimento atendimento) {
-        if (!STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
-            atendimento.setStatus(STATUS_ATENDIMENTO.EM_ANDAMENTO);
+        if (!StatusMaquina.OPERANDO.equals(atendimento.getStatusMaquina())) {
+            atendimento.setStatus(StatusAtendimento.EM_ANDAMENTO);
             atendimento.setDataFim(null);
         }
     }
@@ -207,9 +207,9 @@ public class AtendimentoService implements AtendimentoContract {
         maquinaContract.atualizarStatus(
                 solicitacao.maquinaId(), atendimento.getStatusMaquina());
 
-        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus())) {
+        if (StatusAtendimento.CONCLUIDO.equals(atendimento.getStatus())) {
             solicitacaoContract.concluir(atendimento.getSolicitacaoId());
-        } else if (!STATUS_MAQUINA.OPERANDO.equals(atendimento.getStatusMaquina())) {
+        } else if (!StatusMaquina.OPERANDO.equals(atendimento.getStatusMaquina())) {
             solicitacaoContract.reabrirParaManutencao(atendimento.getSolicitacaoId());
         }
     }
@@ -217,11 +217,11 @@ public class AtendimentoService implements AtendimentoContract {
     private void validarConsistenciaConclusao(Atendimento atendimento) {
         LocalDateTime dataFim = atendimento.getDataFim();
 
-        if (STATUS_ATENDIMENTO.CONCLUIDO.equals(atendimento.getStatus()) && dataFim == null) {
+        if (StatusAtendimento.CONCLUIDO.equals(atendimento.getStatus()) && dataFim == null) {
             throw new InvalidDataException("A data de conclusão é obrigatória para um atendimento concluído");
         }
 
-        if (STATUS_ATENDIMENTO.EM_ANDAMENTO.equals(atendimento.getStatus()) && dataFim != null) {
+        if (StatusAtendimento.EM_ANDAMENTO.equals(atendimento.getStatus()) && dataFim != null) {
             throw new InvalidDataException("A data de conclusão deve ficar vazia enquanto o atendimento estiver em andamento");
         }
 

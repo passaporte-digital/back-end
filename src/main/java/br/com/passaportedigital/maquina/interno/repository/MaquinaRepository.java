@@ -1,7 +1,7 @@
 package br.com.passaportedigital.maquina.interno.repository;
 
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -35,7 +35,7 @@ public interface MaquinaRepository extends JpaRepository<Maquina, Long> {
     /**
      * Consultas genéricas por status de domínio da máquina.
      */
-    long countByStatus(STATUS_MAQUINA status);
+    long countByStatus(StatusMaquina status);
 
-    long countByStatusNot(STATUS_MAQUINA status);
+    long countByStatusNot(StatusMaquina status);
 }

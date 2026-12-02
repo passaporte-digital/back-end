@@ -1,7 +1,7 @@
 package br.com.passaportedigital.dashboard.interno.controller;
 
 import br.com.passaportedigital.dashboard.interno.service.DashboardService;
-import br.com.passaportedigital.dashboard.publico.dto.DashboardDto;
+import br.com.passaportedigital.dashboard.publico.dto.response.DashboardDto;
 import br.com.passaportedigital.shared.config.SwaggerConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

@@ -1,7 +1,7 @@
 package br.com.passaportedigital.identidade.interno.usuario;
 
-import br.com.passaportedigital.identidade.publico.Role;
-import br.com.passaportedigital.identidade.publico.UserDto;
+import br.com.passaportedigital.identidade.publico.enums.Role;
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import br.com.passaportedigital.support.AbstractControllerWebTest;
 import org.junit.jupiter.api.Test;
 

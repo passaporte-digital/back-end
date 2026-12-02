@@ -1,6 +1,6 @@
 package br.com.passaportedigital.maquina.interno.controller;
 
-import br.com.passaportedigital.maquina.publico.STATUS_MAQUINA;
+import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.maquina.publico.dto.response.MaquinaResponse;
 import br.com.passaportedigital.shared.exception.NotFoundException;
 import br.com.passaportedigital.support.AbstractControllerWebTest;
@@ -122,6 +122,6 @@ class MaquinaControllerWebTest extends AbstractControllerWebTest {
     }
 
     private static MaquinaResponse maquinaResponse() {
-        return new MaquinaResponse(1L, "MAQ-001", "Torno CNC", "Máquina de teste", STATUS_MAQUINA.OPERANDO, null);
+        return new MaquinaResponse(1L, "MAQ-001", "Torno CNC", "Máquina de teste", StatusMaquina.OPERANDO, null);
     }
 }
