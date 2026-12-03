@@ -1,249 +1,549 @@
 <img width="340" height="320" alt="Logo do Passaporte Digital" src="https://github.com/user-attachments/assets/507ccd53-9391-4f0e-a6e5-d1aef037d305" />
 
-# PASSAPORTE DIGITAL — BACK-END
+# PASSAPORTE DIGITAL --- BACK-END
 
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?logo=apachemaven&logoColor=white)
+![SpringBoot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?logo=springboot)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql)
+![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?logo=apachemaven)
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-orange)
 
-API do **Passaporte Digital das Máquinas**, solução desenvolvida para centralizar e padronizar o registro e o acompanhamento de solicitações de manutenção no Centro WEG/SENAI.
+API REST do **Passaporte Digital das Máquinas**, sistema de apoio à
+manutenção dos equipamentos do Centro WEG/SENAI. O back-end concentra
+regras de negócio, autenticação, autorização, persistência e integração
+com armazenamento de imagens.
 
-Este repositório contém a aplicação Java responsável pela camada de serviços, persistência de dados e exposição de recursos HTTP para integração com o front-end.
+## 1. Objetivo
 
-## Objetivo
+Fornecer ao front-end os serviços necessários para gerenciar usuários,
+máquinas, solicitações de manutenção e atendimentos. A API registra o
+ciclo de vida de uma solicitação, desde sua abertura pelo aluno até o
+encaminhamento e a conclusão do atendimento, mantendo os dados e o
+histórico no banco de dados.
 
-Disponibilizar os recursos necessários para registrar usuários, máquinas, solicitações e informações de atendimento. A API deve apoiar o fluxo que começa com a identificação de um problema e termina com a conclusão da solicitação e o registro de seu histórico.
+O front-end não deve acessar o PostgreSQL diretamente: todas as
+operações de leitura e escrita passam pela API.
 
+## 2. Perfis de usuário e permissões
 
-## Domínios do sistema
+O código utiliza os perfis `ALUNO` e `PROFESSOR`, aplicados por meio do
+Spring Security e de tokens JWT.
 
-A estrutura do código está organizada nestes módulos:
+### Aluno (`ALUNO`)
 
-| Módulo | Responsabilidade |
-|---|---|
-| `identidade` | Autenticação, usuários, perfis e segurança. |
-| `maquina` | Cadastro, consulta e atualização de máquinas. |
-| `solicitacao` | Solicitações e seus anexos. |
-| `atendimento` | Encaminhamento e registro do serviço, incluindo parecer técnico e ações corretivas e preventivas. |
-| `dashboard` | Indicadores consolidados para consulta. |
-| `shared` | Configurações e componentes usados por mais de um módulo. |
+-   Autentica-se na aplicação.
+-   Registra solicitações de manutenção para máquinas.
+-   Consulta somente as próprias solicitações pelo endpoint
+    `/solicitacoes/minhas`.
+-   Envia e consulta anexos de suas solicitações, respeitando a
+    validação de propriedade.
+-   Cancela solicitações conforme as regras de negócio do serviço.
 
-A documentação funcional prevê os perfis `ALUNO` e `PROFESSOR`, além de fluxos de análise, encaminhamento, atendimento e encerramento de solicitações. A disponibilidade de cada operação depende dos controllers e serviços implementados na branch atual.
+### Professor (`PROFESSOR`)
 
-## Tecnologias
+-   Autentica-se na aplicação.
+-   Cadastra e atualiza máquinas e envia imagens.
+-   Consulta máquinas.
+-   Consulta todas as solicitações.
+-   Encaminha solicitações para atendimento.
+-   Registra, consulta e atualiza atendimentos.
+-   Consulta dados consolidados do dashboard.
+-   Consulta anexos de solicitações conforme as regras de acesso.
 
-As dependências abaixo foram identificadas no `pom.xml` do projeto enviado:
+**Cadastro:** `POST /auth/registro` cria uma conta com perfil `ALUNO`. O
+cadastro de contas `PROFESSOR` não é disponibilizado por esse endpoint;
+depende do processo administrativo definido para o ambiente.
 
-- **Java 21** — linguagem da aplicação.
-- **Spring Boot 4.1.1** — configuração e execução da aplicação.
-- **Spring Data JPA / Hibernate** — persistência e mapeamento objeto-relacional.
-- **Spring Web MVC** — exposição de endpoints HTTP.
-- **Spring Security** — dependência para recursos de segurança da aplicação.
-- **Bean Validation** — validação de dados recebidos pela API.
-- **PostgreSQL JDBC Driver** — driver JDBC para conexão com PostgreSQL.
-- **Lombok** — redução de código repetitivo em classes Java.
-- **Springdoc OpenAPI 3.1.0** — documentação dos endpoints.
-- **Maven Wrapper** — execução do Maven com a versão configurada pelo projeto.
+## 3. Módulos e responsabilidades
 
-O `pom.xml` já inclui o driver `org.postgresql:postgresql` em escopo de execução, necessário para a conexão JDBC com PostgreSQL.
+  -----------------------------------------------------------------------
+  Módulo                              Responsabilidade
+  ----------------------------------- -----------------------------------
+  `identidade`                        Login, registro de aluno, usuários,
+                                      perfis, emissão/validação de JWT e
+                                      segurança.
 
-```xml
-<dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <scope>runtime</scope>
-</dependency>
-```
+  `maquina`                           Cadastro, consulta, atualização e
+                                      upload de imagem de máquinas.
 
-> A presença de uma dependência no `pom.xml` não significa que todos os fluxos correspondentes estejam finalizados. Por exemplo, a configuração de autenticação, autorização e JWT deve ser conferida na implementação da branch que será publicada.
+  `solicitacao`                       Registro, listagem, encaminhamento,
+                                      cancelamento e anexos de
+                                      solicitações.
 
-## Banco de dados
+  `atendimento`                       Encaminhamento, criação, consulta e
+                                      atualização de atendimentos e dados
+                                      técnicos.
 
-O projeto utiliza **PostgreSQL** como banco de dados relacional. A documentação do Passaporte Digital prevê o uso do PostgreSQL hospedado no **Neon**, permitindo que os integrantes da equipe acessem o mesmo banco de desenvolvimento por meio de uma conexão configurada.
+  `dashboard`                         Indicadores consolidados de
+                                      máquinas, solicitações e
+                                      atendimentos.
 
-O acesso ao banco é realizado pelo back-end utilizando Spring Data JPA/Hibernate e o driver JDBC do PostgreSQL. O front-end não deve se conectar diretamente ao banco: toda leitura e gravação de dados deve ocorrer por meio da API.
+  `shared`                            Configurações transversais,
+                                      armazenamento, exceções e
+                                      tratamento de erros.
+                                      
+  -----------------------------------------------------------------------
 
-A configuração de persistência deve respeitar o esquema e as tabelas definidos pela equipe. Antes de alterar `spring.jpa.hibernate.ddl-auto`, confirme a estratégia adotada no ambiente compartilhado para evitar modificações indesejadas na estrutura do banco.
+A organização separa detalhes internos (controllers, entidades,
+repositórios, serviços e mappers) dos contratos públicos (DTOs, enums e
+interfaces de integração).
 
-### Docker Compose
+## 4. Tecnologias
 
-O Compose inicia o PostgreSQL 18 local, o back-end e o front-end. O Next.js encaminha `/api/backend/...` para o back-end pela rede interna do Compose. Na primeira inicialização de um volume vazio, um serviço de importação copia schema e dados do Neon para o banco local. A importação é somente leitura no Neon e não se repete quando o volume local já contém a tabela `perfil`. O back-end usa apenas o PostgreSQL local; o Hibernate fica com `ddl-auto=none`.
+Dependências identificadas no `pom.xml`:
 
-Configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` com os dados do Neon, e `LOCAL_DB_USERNAME` e `LOCAL_DB_PASSWORD` para o PostgreSQL local em `.env`. Em seguida, execute `docker compose up --build` e acesse `http://localhost:3000` (ou a porta definida por `HTTP_PORT`). O volume `postgres-data-v18` preserva os dados locais entre reinicializações. O banco e o back-end não publicam portas no host.
+-   **Java 21** --- linguagem.
+-   **Spring Boot 4.1.1** --- framework da aplicação.
+-   **Spring Web MVC** --- endpoints HTTP/REST.
+-   **Spring Data JPA / Hibernate** --- persistência relacional.
+-   **Spring Security** --- autenticação e autorização.
+-   **OAuth2 Resource Server / JWT** --- validação de tokens Bearer.
+-   **Bean Validation** --- validação de entrada.
+-   **PostgreSQL** --- banco de dados principal.
+-   **Cloudinary** --- armazenamento de imagens e anexos.
+-   **Lombok** --- redução de código repetitivo.
+-   **Springdoc OpenAPI 3.1.0** --- documentação interativa da API.
+-   **Maven Wrapper** --- execução padronizada do Maven.
+-   **JUnit/Spring Boot Test, H2 e JaCoCo** --- testes e relatório de
+    cobertura.
 
-## Configuração segura do banco
+## 5. Modelo de estados
 
-Não armazene usuário, senha, tokens ou strings de conexão privadas diretamente no Git. No arquivo `src/main/resources/application.properties`, utilize variáveis de ambiente, por exemplo:
+### Estado da máquina
 
-```properties
-spring.application.name=Passaporte.digital
+Enum `StatusMaquina`:
 
+  Valor na API      Significado na interface
+  ----------------- --------------------------
+  `OPERANDO`        Operacional
+  `EM_MANUTENCAO`   Em manutenção
+  `PARADA`          Parada
+
+### Estado da solicitação
+
+Enum `StatusSolicitacao`:
+
+  Valor na API      Significado
+  ----------------- ---------------------------
+  `EM_ANALISE`      Em análise
+  `EM_MANUTENCAO`   Em manutenção/atendimento
+  `CONCLUIDA`       Concluída
+  `CANCELADO`       Cancelada
+
+### Prioridade
+
+A solicitação utiliza os níveis definidos pelo enum `Prioridade`
+(`BAIXA`, `MEDIA`, `ALTA`). O front-end pode apresentar rótulos com
+acentuação, mas deve enviar os valores aceitos pela API.
+
+O módulo de atendimento também possui o enum `StatusAtendimento`.
+Consulte o código do módulo e a documentação OpenAPI para os valores e
+transições aplicáveis.
+
+## 6. Endpoints REST
+
+Os caminhos abaixo são relativos à URL base do back-end (por exemplo,
+`http://localhost:8080`). Os endpoints protegidos exigem
+`Authorization: Bearer <token>`, além do perfil indicado.
+
+### Autenticação e usuário
+
+  ------------------------------------------------------------------------
+  Método            Endpoint           Acesso            Descrição
+  ----------------- ------------------ ----------------- -----------------
+  `POST`            `/auth/login`      Público           Autentica e
+                                                         retorna token
+                                                         JWT.
+
+  `POST`            `/auth/registro`   Público           Registra novo
+                                                         usuário com
+                                                         perfil `ALUNO`.
+
+  `GET`             `/users/me`        Autenticado       Retorna os dados
+                                                         do usuário
+                                                         autenticado.
+                                                         
+  ------------------------------------------------------------------------
+
+### Máquinas
+
+  ----------------------------------------------------------------------------------
+  Método            Endpoint             Acesso            Descrição
+  ----------------- -------------------- ----------------- -------------------------
+  `GET`             `/maquinas`          Autenticado       Lista máquinas
+                                                           cadastradas.
+
+  `GET`             `/maquinas/{id}`     Autenticado       Consulta uma máquina pelo
+                                                           ID.
+
+  `POST`            `/maquinas`          Professor         Cadastra uma máquina.
+
+  `PUT`             `/maquinas/{id}`     Professor         Atualiza uma máquina.
+
+  `POST`            `/maquinas/upload`   Professor         Envia imagem
+                                                           (`multipart/form-data`,
+                                                           campo `arquivo`).
+                                                           
+  ----------------------------------------------------------------------------------
+
+### Solicitações
+
+  ------------------------------------------------------------------------------------------------------------
+  Método            Endpoint                                             Acesso            Descrição
+  ----------------- ---------------------------------------------------- ----------------- -------------------
+  `POST`            `/solicitacoes`                                      Aluno             Registra uma
+                                                                                           solicitação.
+
+  `GET`             `/solicitacoes/minhas`                               Aluno             Lista as
+                                                                                           solicitações do
+                                                                                           aluno autenticado.
+
+  `GET`             `/solicitacoes`                                      Professor         Lista todas as
+                                                                                           solicitações.
+
+  `PATCH`           `/solicitacoes/{id}/encaminhar?prioridade={valor}`   Professor         Encaminha
+                                                                                           solicitação e
+                                                                                           atualiza a
+                                                                                           prioridade/status
+                                                                                           conforme a regra do
+                                                                                           serviço.
+
+  `PATCH`           `/solicitacoes/{id}/cancelar`                        Aluno ou          Cancela solicitação
+                                                                         professor         conforme as regras
+                                                                                           de autorização e
+                                                                                           negócio.
+                                                                                           
+  ------------------------------------------------------------------------------------------------------------
+
+O serviço valida, entre outras condições, se o aluno é o proprietário da
+solicitação e se o estado atual permite cancelamento.
+
+### Anexos de solicitação
+
+  -----------------------------------------------------------------------------------------------------
+  Método            Endpoint                                 Acesso            Descrição
+  ----------------- ---------------------------------------- ----------------- ------------------------
+  `POST`            `/solicitacoes/{solicitacaoId}/anexos`   Aluno             Envia anexo em
+                                                                               `multipart/form-data`,
+                                                                               campo `arquivo`.
+
+  `GET`             `/solicitacoes/{solicitacaoId}/anexos`   Aluno ou          Lista anexos,
+                                                             professor         respeitando as regras de
+                                                                               acesso.
+                                                                               
+  -----------------------------------------------------------------------------------------------------
+
+### Atendimentos
+
+  ------------------------------------------------------------------------------------
+  Método            Endpoint                     Acesso            Descrição
+  ----------------- ---------------------------- ----------------- -------------------
+  `POST`            `/atendimentos/encaminhar`   Professor         Registra/atualiza
+                                                                   encaminhamento,
+                                                                   prioridade,
+                                                                   categoria técnica e
+                                                                   responsável.
+
+  `POST`            `/atendimentos`              Professor         Cria atendimento.
+
+  `GET`             `/atendimentos`              Professor         Lista atendimentos.
+
+  `GET`             `/atendimentos/{id}`         Professor         Consulta
+                                                                   atendimento pelo
+                                                                   ID.
+
+  `PUT`             `/atendimentos/{id}`         Professor         Atualiza
+                                                                   atendimento.
+                                                                   
+  ------------------------------------------------------------------------------------
+
+As transições entre solicitação, atendimento e estado da máquina são
+controladas pelos serviços de negócio. O atendimento é concluído quando
+a máquina retorna ao estado operacional, conforme a descrição do
+controller.
+
+### Dashboard
+
+  -----------------------------------------------------------------------
+  Método            Endpoint          Acesso            Descrição
+  ----------------- ----------------- ----------------- -----------------
+  `GET`             `/dashboard`      Professor         Retorna
+                                                        indicadores
+                                                        consolidados de
+                                                        máquinas,
+                                                        solicitações,
+                                                        categorias e
+                                                        séries mensais.
+
+  -----------------------------------------------------------------------
+
+> Esta tabela reflete os mappings encontrados nos controllers da versão
+> analisada. Consulte o Swagger/OpenAPI em execução para detalhes dos
+> parâmetros, DTOs, respostas e códigos HTTP.
+
+## 7. Banco de dados e persistência
+
+O banco principal é **PostgreSQL**. A aplicação utiliza Spring Data
+JPA/Hibernate e o driver JDBC do PostgreSQL.
+
+A configuração de `src/main/resources/application.properties` é feita
+por variáveis de ambiente:
+
+``` properties
 spring.datasource.url=${DB_URL}
 spring.datasource.username=${DB_USERNAME}
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
-
-spring.jpa.hibernate.ddl-auto=none
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.hibernate.ddl-auto=${JPA_DDL_AUTO:none}
 ```
 
-Configure as variáveis no ambiente em que a aplicação será executada.
+Por padrão, `JPA_DDL_AUTO` é `none`, pois o ambiente compartilhado já
+possui schema criado. Não altere essa configuração em banco
+compartilhado sem combinar com a equipe.
 
-### Exemplo no PowerShell (Windows)
+### Docker Compose e cópia do banco
 
-```powershell
-$env:DB_URL="jdbc:postgresql://localhost:5432/passaporte_digital"
-$env:DB_USERNAME="postgres"
-$env:DB_PASSWORD="SUA_SENHA_LOCAL"
+O `docker-compose.yml` define: - PostgreSQL 18 local; - serviço de
+importação inicial que copia os dados do Neon para o PostgreSQL local
+quando o volume ainda não foi inicializado; - back-end Spring Boot; -
+front-end Next.js.
+
+A importação lê o banco remoto e restaura uma cópia no banco local.
+Depois da inicialização, o back-end do Compose usa o PostgreSQL local. O
+volume `postgres-data-v18` preserva os dados entre reinicializações.
+
+Para usar o Compose, configure as variáveis do `.env.example` em um
+arquivo local `.env`. A importação inicial exige as credenciais de
+leitura do banco remoto (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) e as
+credenciais do banco local (`LOCAL_DB_USERNAME`, `LOCAL_DB_PASSWORD`).
+Não compartilhe nem versione o `.env`.
+
+## 8. Variáveis de ambiente
+
+Copie o modelo e preencha os valores no arquivo local:
+
+``` bash
+cp .env.example .env
 ```
 
-### Exemplo no Linux/macOS
+No Windows PowerShell, também é possível copiar manualmente:
 
-```bash
-export DB_URL="jdbc:postgresql://localhost:5432/passaporte_digital"
-export DB_USERNAME="postgres"
-export DB_PASSWORD="SUA_SENHA_LOCAL"
+``` powershell
+Copy-Item .env.example .env
 ```
 
-Os valores acima são exemplos para um banco local. Para utilizar o banco compartilhado da equipe, configure os dados de conexão fornecidos pelos responsáveis pelo ambiente, sem publicá-los no repositório.
+Variáveis utilizadas:
 
-## Estrutura do projeto
+  -----------------------------------------------------------------------
+  Variável                            Finalidade
+  ----------------------------------- -----------------------------------
+  `DB_URL`                            URL JDBC do banco remoto usado pelo
+                                      importador do Compose ou pela
+                                      execução local.
 
-O `pom.xml` fica na raiz do repositório. O código é organizado por domínio, com detalhes internos separados dos contratos públicos de cada módulo:
+  `DB_USERNAME`                       Usuário do banco remoto.
 
-```text
-back-end/
-├── pom.xml
-├── README.md
-├── docs/
-│   └── relatorios/              # relatórios e documentos permanentes do projeto
-└── src/
-    ├── main/
-    │   ├── java/br/com/passaportedigital/
-    │   │   ├── atendimento/
-    │   │   │   ├── interno/       # controllers, entidades, repositórios, serviços e mappers
-    │   │   │   └── publico/
-    │   │   │       ├── enums/
-    │   │   │       └── dto/
-    │   │   │           ├── request/
-    │   │   │           └── response/
-    │   │   ├── dashboard/
-    │   │   │   ├── interno/
-    │   │   │   └── publico/dto/response
-    │   │   ├── identidade/
-    │   │   │   ├── interno/       # autenticação, segurança e usuários
-    │   │   │   └── publico/       # contratos, enums e DTOs
-    │   │   ├── maquina/
-    │   │   │   ├── interno/
-    │   │   │   └── publico/       # contratos, enums e DTOs
-    │   │   ├── solicitacao/
-    │   │   │   ├── interno/
-    │   │   │   └── publico/       # contratos, enums e DTOs
-    │   │   ├── shared/            # configurações e componentes transversais
-    │   │   └── PassaporteDigitalApplication.java
-    │   └── resources/
-    └── test/
-```
+  `DB_PASSWORD`                       Senha do banco remoto.
 
-Em cada módulo, os contratos ficam em `publico`. DTOs de entrada e saída ficam, respectivamente, em `publico/dto/request` e `publico/dto/response`; enums ficam em `publico/enums`. Módulos sem determinado tipo de contrato não precisam criar a pasta correspondente.
+  `POSTGRES_DB`                       Nome do banco PostgreSQL local do
+                                      Compose.
 
-## Relatórios do projeto
+  `LOCAL_DB_USERNAME`                 Usuário do PostgreSQL local do
+                                      Compose.
 
-Os relatórios permanentes estão versionados em [`docs/relatorios`](docs/relatorios/):
+  `LOCAL_DB_PASSWORD`                 Senha do PostgreSQL local do
+                                      Compose.
 
-- [Plano de execução dos testes da API](docs/relatorios/Plano_Execucao_Testes_API.xlsx)
-- [Relatório de não conformidades da análise técnica](docs/relatorios/Relatorio_Nao_Conformidades_Analise_Tecnica.docx)
+  `JPA_DDL_AUTO`                      Estratégia de DDL do Hibernate;
+                                      padrão `none`.
 
-## Como executar
+  `JWT_SECRET`                        Segredo HMAC-SHA256 usado para
+                                      assinar/validar JWT (mínimo de 256
+                                      bits).
+
+  `CLOUDINARY_CLOUD_NAME`             Nome da conta Cloudinary.
+
+  `CLOUDINARY_API_KEY`                Chave da API Cloudinary.
+
+  `CLOUDINARY_API_SECRET`             Segredo da API Cloudinary.
+
+  `CORS_ALLOWED_ORIGINS`              Origens de front-end autorizadas
+                                      por CORS.
+                                      
+  `HTTP_PORT`                         Porta publicada pelo front-end no
+                                      Compose; padrão `3000`.
+                                      
+  -----------------------------------------------------------------------
+
+Não coloque credenciais reais neste README, em commits ou em mensagens
+públicas. Se uma credencial real tiver sido versionada,
+revogue/rotacione-a no serviço correspondente.
+
+## 9. Como executar localmente (sem Docker)
 
 ### Pré-requisitos
 
-- JDK **21** instalado e configurado.
-- PostgreSQL acessível e com o banco/esquema preparado.
-- Git para obter o repositório.
-- Acesso à internet na primeira execução do Maven Wrapper, caso ele precise baixar componentes.
+-   JDK 21 instalado.
+-   PostgreSQL acessível e banco/schema preparados.
+-   Maven Wrapper incluído no repositório.
+-   Variáveis de ambiente configuradas.
+-   Credenciais Cloudinary e segredo JWT válidos para os fluxos que
+    dependem desses recursos.
 
-### 1. Clone o repositório
+### 9.1. Configurar variáveis no PowerShell
 
-Use a URL do repositório disponibilizada pela organização:
+Exemplo para banco PostgreSQL local:
 
-```bash
-git clone <URL_DO_REPOSITORIO_BACK_END> back-end
-cd back-end
+``` powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/passaporte_digital"
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD="SUA_SENHA"
+$env:JWT_SECRET="COLOQUE_UM_SEGREDO_FORTE_COM_PELO_MENOS_32_BYTES"
+$env:CLOUDINARY_CLOUD_NAME="SEU_CLOUD_NAME"
+$env:CLOUDINARY_API_KEY="SUA_API_KEY"
+$env:CLOUDINARY_API_SECRET="SEU_API_SECRET"
 ```
 
-O `pom.xml` está na raiz do repositório clonado.
+Ajuste os valores ao ambiente disponibilizado pela equipe. Essas
+variáveis valem para a sessão atual do PowerShell.
 
-### 2. Configure o banco de dados
+### 9.2. Iniciar a API
 
-Prepare o PostgreSQL, configure as variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` e confirme que o `application.properties` utiliza essas variáveis. Para uma instância local, use o formato `jdbc:postgresql://localhost:5432/passaporte_digital`. Para o Neon ou outro serviço hospedado, use a URL JDBC fornecida pelo provedor e os parâmetros SSL exigidos por ele. Não reutilize credenciais publicadas em arquivos versionados.
+Na raiz do repositório, onde está o `pom.xml`:
 
-### 3. Inicie a aplicação
+**Windows:**
 
-**Windows (PowerShell):**
-
-```powershell
+``` powershell
 .\mvnw.cmd spring-boot:run
 ```
 
 **Linux/macOS:**
 
-```bash
+``` bash
 ./mvnw spring-boot:run
 ```
 
-A porta padrão do Spring Boot é `8080`, a menos que outra porta seja definida na configuração.
+A porta padrão do Spring Boot é `8080`, salvo configuração diferente. A
+URL base local será:
 
-### 4. Execute os testes
+``` text
+http://localhost:8080
+```
+
+## 10. Como executar com Docker Compose
+
+1.  Certifique-se de que Docker Desktop/Docker Engine esteja em
+    execução.
+2.  Crie e preencha o arquivo `.env` com base em `.env.example`.
+3.  Execute o comando na pasta que contém `docker-compose.yml`:
+
+``` bash
+docker compose up --build
+```
+
+O Compose inicia o PostgreSQL local, executa a importação inicial quando
+necessária, inicia a API e o front-end. A aplicação web fica disponível
+em `http://localhost:3000`, ou na porta definida por `HTTP_PORT`.
+
+Para encerrar:
+
+``` bash
+docker compose down
+```
+
+O comando acima preserva o volume de dados. Para remover também os dados
+locais persistidos, seria necessário remover o volume explicitamente;
+faça isso somente se tiver certeza de que não precisa dos dados.
+
+## 11. Testes
+
+Os testes estão em `src/test/java` e utilizam Spring Boot Test, JUnit,
+H2 e bibliotecas de teste do Spring.
+
+Execute:
 
 **Windows:**
 
-```powershell
+``` powershell
 .\mvnw.cmd test
 ```
 
 **Linux/macOS:**
 
-```bash
+``` bash
 ./mvnw test
 ```
 
-Os testes usam o perfil `test` e o banco H2 em memória configurados em `src/test/resources/application-test.properties`. A execução da suíte não precisa de PostgreSQL, Cloudinary ou credenciais locais; a base temporária é recriada para o contexto de teste.
+O perfil de teste usa H2 em memória
+(`src/test/resources/application-test.properties`), portanto a suíte
+automatizada não depende do PostgreSQL de desenvolvimento.
 
-## Endpoints
+O JaCoCo está configurado no Maven para gerar relatório de cobertura
+durante a execução dos testes. Consulte `target/site/jacoco/index.html`
+após a execução, caso o relatório tenha sido gerado.
 
-Consulte os endpoints disponíveis na especificação OpenAPI em `/v3/api-docs` ou na interface Swagger em `/swagger-ui/index.html`. As operações implementadas variam por módulo; a API ainda não oferece CRUD completo para todas as entidades.
+## 12. Documentação interativa da API
 
-## Documentação da API
+Com o back-end em execução:
 
-O projeto inclui Springdoc OpenAPI. Com a aplicação em execução, os endereços usuais são:
+-   Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+-   OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-- Especificação OpenAPI: `http://localhost:8080/v3/api-docs`
+A documentação permite consultar os endpoints, DTOs, parâmetros e
+respostas. Endpoints protegidos exigem token Bearer. A disponibilidade
+do Swagger depende da configuração de segurança e da inicialização da
+aplicação.
 
-A disponibilidade dessas páginas depende da configuração de segurança e da inicialização correta da aplicação.
+## 13. Estrutura do projeto
 
-## Integração com o front-end
+``` text
+back-end/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── docs/
+│   └── relatorios/
+└── src/
+    ├── main/
+    │   ├── java/br/com/passaportedigital/
+    │   │   ├── identidade/
+    │   │   │   ├── interno/       # Auth, usuários, segurança e JWT
+    │   │   │   └── publico/       # DTOs, enums e contratos
+    │   │   ├── maquina/
+    │   │   │   ├── interno/       # Controller, entity, repository e service
+    │   │   │   └── publico/       # DTOs, enum e contrato
+    │   │   ├── solicitacao/
+    │   │   │   ├── interno/       # Solicitações e anexos
+    │   │   │   └── publico/       # DTOs, enums e contrato
+    │   │   ├── atendimento/
+    │   │   │   ├── interno/       # Atendimentos
+    │   │   │   └── publico/       # DTOs e enum
+    │   │   ├── dashboard/
+    │   │   │   ├── interno/
+    │   │   │   └── publico/
+    │   │   ├── shared/            # Configurações, storage e exceções
+    │   │   └── PassaporteDigitalApplication.java
+    │   └── resources/
+    │       └── application.properties
+    └── test/
+        ├── java/
+        └── resources/
+```
 
-O front-end Next.js utiliza a URL da API configurada por `NEXT_PUBLIC_API_URL`. Em desenvolvimento local, o valor padrão do front-end é `http://localhost:8080`.
+## 14. Integração com o front-end
 
-Os dois repositórios precisam manter alinhados:
+O front-end Next.js utiliza o rewrite `/api/backend/:path*`, configurado
+em `next.config.ts`, para encaminhar chamadas ao back-end. Em
+desenvolvimento local, o destino padrão é `http://localhost:8080`.
 
-- caminhos e métodos HTTP;
-- nomes e formatos dos campos JSON;
-- formato de resposta do login e do token;
-- regras de autenticação e autorização;
-- valores de status de solicitações e máquinas.
+Mantenha os dois repositórios alinhados quanto a: - caminhos e métodos
+HTTP; - nomes e formatos dos campos JSON; - DTOs de requisição e
+resposta; - valores dos enums de status, prioridade e categoria; -
+autenticação Bearer JWT; - permissões dos perfis `ALUNO` e `PROFESSOR`.
 
-## Segurança — importante antes de publicar
-
-Configure as credenciais de banco e serviços somente no arquivo local `.env`, que não deve ser versionado. Se credenciais reais já foram enviadas ao repositório remoto, rotacione-as no provedor e revise o histórico do Git.
-
-Nunca inclua neste README senhas, tokens JWT, chaves privadas ou strings de conexão com credenciais.
-
----
+------------------------------------------------------------------------
 
 **Passaporte Digital das Máquinas** — *Do problema identificado à manutenção resolvida, tudo em um só lugar.*
