@@ -1,5 +1,6 @@
 package br.com.passaportedigital.identidade.publico;
 
+import br.com.passaportedigital.identidade.publico.dto.response.UserDto;
 import java.util.Optional;
 
 public interface IdentityContract {

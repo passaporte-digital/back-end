@@ -1,0 +1,102 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: passaporte-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${LOCAL_DB_USERNAME}
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD}
+    volumes:
+      - postgres-data-v18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - passaporte-net
+
+  # Copia o Neon para o PostgreSQL local apenas quando o volume ainda não tem o schema.
+  importar-banco:
+    image: postgres:18-alpine
+    container_name: passaporte-importar-banco
+    restart: "no"
+    environment:
+      REMOTE_DATABASE_URL: ${DB_URL}
+      REMOTE_DATABASE_USERNAME: ${DB_USERNAME}
+      REMOTE_DATABASE_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      LOCAL_DB_USERNAME: ${LOCAL_DB_USERNAME}
+      LOCAL_DB_PASSWORD: ${LOCAL_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        if [ "$$(PGPASSWORD="$${LOCAL_DB_PASSWORD}" psql --host=db --username="$${LOCAL_DB_USERNAME}" --dbname="$${POSTGRES_DB}" --tuples-only --no-align --command="SELECT to_regclass('public.perfil') IS NOT NULL")" = "t" ]; then
+          echo "Banco local já inicializado; mantendo os dados existentes."
+          exit 0
+        fi
+        REMOTE_URL="$${REMOTE_DATABASE_URL#jdbc:}"
+        echo "Importando uma cópia do Neon para o banco local..."
+        PGPASSWORD="$${REMOTE_DATABASE_PASSWORD}" pg_dump --format=custom --no-owner --no-acl --dbname="$${REMOTE_URL}" --username="$${REMOTE_DATABASE_USERNAME}" --file=/tmp/neon.dump
+        PGPASSWORD="$${LOCAL_DB_PASSWORD}" pg_restore --single-transaction --no-owner --no-acl --host=db --username="$${LOCAL_DB_USERNAME}" --dbname="$${POSTGRES_DB}" /tmp/neon.dump
+        echo "Importação concluída. O back-end usará somente o PostgreSQL local."
+    networks:
+      - passaporte-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: passaporte-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-passaporte_digital}
+      DB_USERNAME: ${LOCAL_DB_USERNAME:-passaporte}
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:?Defina LOCAL_DB_PASSWORD no arquivo .env}
+      JPA_DDL_AUTO: none
+      CORS_ALLOWED_ORIGINS: "http://localhost:${HTTP_PORT:-3000},http://127.0.0.1:${HTTP_PORT:-3000}"
+    depends_on:
+      importar-banco:
+        condition: service_completed_successfully
+    expose:
+      - "8080"
+    networks:
+      - passaporte-net
+
+  frontend:
+    build:
+      context: ../front-end
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://backend:8080
+    container_name: passaporte-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-3000}:3000"
+    expose:
+      - "3000"
+    networks:
+      - passaporte-net
+
+volumes:
+  # Volume novo para PG18; mantém intacto o volume criado com PG16.
+  postgres-data-v18:
+
+networks:
+  passaporte-net:
+    driver: bridge
