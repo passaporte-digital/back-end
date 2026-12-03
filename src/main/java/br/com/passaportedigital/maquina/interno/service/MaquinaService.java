@@ -3,7 +3,6 @@ package br.com.passaportedigital.maquina.interno.service;
 
 import br.com.passaportedigital.maquina.interno.mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
-import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.MaquinaContract;
 import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
@@ -49,21 +48,11 @@ public class MaquinaService implements MaquinaContract {
 
 
         Long numero = maquinaRepository.gerarProximoCodigo();
-
-
         String codigo = String.format("MAQ-%03d", numero);
-
-
-        if (maquinaRepository.existsByCodigo(codigo)) {
-            throw new IdentificadorDuplicadoException(codigo);
-        }
-
 
         Maquina maquina = maquinaMapper.toEntity(request, codigo);
 
-
         Maquina maquinaSalva = maquinaRepository.save(maquina);
-
 
         return maquinaMapper.toResponse(maquinaSalva);
     }
@@ -186,8 +175,9 @@ public class MaquinaService implements MaquinaContract {
         Maquina maquina = maquinaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
 
-        if (status == StatusMaquina.EM_MANUTENCAO
-                && maquina.getStatus() != StatusMaquina.EM_MANUTENCAO) {
+        StatusMaquina anterior = maquina.getStatus();
+
+        if (status == StatusMaquina.EM_MANUTENCAO && anterior != StatusMaquina.EM_MANUTENCAO) {
             maquina.setUltimaManutencaoEm(LocalDateTime.now());
         }
 
