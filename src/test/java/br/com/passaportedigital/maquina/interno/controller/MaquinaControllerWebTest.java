@@ -9,7 +9,6 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -89,12 +88,10 @@ class MaquinaControllerWebTest extends AbstractControllerWebTest {
 
         mockMvc.perform(get("/maquinas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].codigo").value("MAQ-001"))
-                .andExpect(jsonPath("$[0].ultimaManutencaoEm").value("2026-12-02T14:30:00"));
+                .andExpect(jsonPath("$[0].codigo").value("MAQ-001"));
         mockMvc.perform(get("/maquinas/1").with(jwtFor("7", "ALUNO")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("OPERANDO"))
-                .andExpect(jsonPath("$.ultimaManutencaoEm").value("2026-12-02T14:30:00"));
+                .andExpect(jsonPath("$.status").value("OPERANDO"));
         mockMvc.perform(post("/maquinas").with(jwtFor("9", "PROFESSOR"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Torno CNC\"}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(1));
@@ -127,6 +124,6 @@ class MaquinaControllerWebTest extends AbstractControllerWebTest {
     }
 
     private static MaquinaResponse maquinaResponse() {
-        return new MaquinaResponse(1L, "MAQ-001", "Torno CNC", "Máquina de teste", StatusMaquina.OPERANDO, null, LocalDateTime.of(2026, 12, 2, 14, 30));
+        return new MaquinaResponse(1L, "MAQ-001", "Torno CNC", "Máquina de teste", StatusMaquina.OPERANDO, null);
     }
 }

@@ -45,8 +45,7 @@ public class MaquinaMapper {
                 maquina.getNome(),
                 maquina.getDescricao(),
                 maquina.getStatus(),
-                maquina.getUrlFoto(),
-                maquina.getUltimaManutencaoEm()
+                maquina.getUrlFoto()
         );
     }
 
