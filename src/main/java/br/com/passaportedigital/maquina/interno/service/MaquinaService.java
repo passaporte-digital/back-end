@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -174,12 +173,6 @@ public class MaquinaService implements MaquinaContract {
 
         Maquina maquina = maquinaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Máquina não encontrada"));
-
-        StatusMaquina anterior = maquina.getStatus();
-
-        if (status == StatusMaquina.EM_MANUTENCAO && anterior != StatusMaquina.EM_MANUTENCAO) {
-            maquina.setUltimaManutencaoEm(LocalDateTime.now());
-        }
 
         maquina.setStatus(status);
         maquinaRepository.save(maquina);
