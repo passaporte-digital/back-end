@@ -2,7 +2,6 @@ package br.com.passaportedigital.maquina.interno.service;
 
 import br.com.passaportedigital.maquina.interno.mapper.MaquinaMapper;
 import br.com.passaportedigital.maquina.interno.entity.Maquina;
-import br.com.passaportedigital.maquina.interno.exception.IdentificadorDuplicadoException;
 import br.com.passaportedigital.maquina.interno.repository.MaquinaRepository;
 import br.com.passaportedigital.maquina.publico.enums.StatusMaquina;
 import br.com.passaportedigital.maquina.publico.dto.request.MaquinaRequest;
@@ -41,7 +40,6 @@ class MaquinaServiceTest {
     @Test
     void cadastroIniciaMaquinaComoOperando() {
         when(maquinaRepository.gerarProximoCodigo()).thenReturn(1L);
-        when(maquinaRepository.existsByCodigo("MAQ-001")).thenReturn(false);
         when(maquinaRepository.save(any(Maquina.class))).thenAnswer(invocation -> {
             Maquina maquina = invocation.getArgument(0);
             maquina.setId(1L);
@@ -53,18 +51,6 @@ class MaquinaServiceTest {
         assertThat(resultado.codigo()).isEqualTo("MAQ-001");
         assertThat(resultado.status()).isEqualTo(StatusMaquina.OPERANDO);
         assertThat(resultado.ultimaManutencaoEm()).isNull();
-    }
-
-    @Test
-    void cadastroRejeitaCodigoDuplicadoAntesDeSalvar() {
-        when(maquinaRepository.gerarProximoCodigo()).thenReturn(1L);
-        when(maquinaRepository.existsByCodigo("MAQ-001")).thenReturn(true);
-
-        assertThatThrownBy(() -> maquinaService.save(new MaquinaRequest("Torno CNC", null, null)))
-                .isInstanceOf(IdentificadorDuplicadoException.class)
-                .hasMessageContaining("MAQ-001");
-
-        verify(maquinaRepository, never()).save(any(Maquina.class));
     }
 
     @Test

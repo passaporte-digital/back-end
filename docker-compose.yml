@@ -74,7 +74,7 @@ services:
 
   frontend:
     build:
-      context: ../front-end/front-end
+      context: ../front-end
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://backend:8080
